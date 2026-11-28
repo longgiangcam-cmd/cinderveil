@@ -19256,4 +19256,41 @@ if(typeof promptView==="function"){const _pv=promptView;promptView=function(id){
   hp("nyx", 230, 230); mv("nyx", 1, { d: 8, h: 3 }); mv("nyx", 4, { d: 28 });
   if (CARDS.bat_hoai) { CARDS.bat_hoai.fx.pv = 5; CARDS.bat_hoai.up.pv = 7; }
 })();
+</script><script id="cv536">// ===== 5.36 — cảnh sau khi hạ boss dùng ảnh Bị hạ; bảng tên hội thoại không tràn =====
+(() => {
+  const safe = f => { try { return f(); } catch (e) { return null; } };
+  const has = s => safe(() => (DB.ids(s) || []).length > 0);
+  // 1) Hội thoại xin tha / chọn di vật sau khi hạ boss: đổi ảnh chân dung sang ảnh "Bị hạ"
+  const _vn = vn;
+  vn = function (o) {
+    try {
+      const m = o && typeof o.slot === "string" && /^en_([a-z0-9]+)$/.exec(o.slot);
+      if (m && typeof C !== "undefined" && C && C.en && C.en.some(e => e.id === m[1] && e.hp <= 0)) {
+        const alt = ["en_" + m[1] + "_hurt", "en_" + m[1] + "_defeat"].find(has);
+        if (alt) o = Object.assign({}, o, { slot: alt });
+      }
+    } catch (e) {}
+    return _vn.apply(this, [o, ...[].slice.call(arguments, 1)]);
+  };
+  // 2) Bảng tên: khi dùng khung trang trí, chữ phải nằm gọn trong dải giữa (hai đầu khung là hoa văn)
+  const st = document.createElement("style");
+  st.textContent = `html.t-vname #vn .vname{font-size:15px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}`;
+  document.head.appendChild(st);
+  const _fit = window.vnNameFit;
+  window.vnNameFit = function () {
+    if (typeof _fit === "function") safe(_fit);
+    const n = document.querySelector("#vn .vname");
+    if (!n || !n.textContent || !document.documentElement.classList.contains("t-vname")) return;
+    const max = (n.parentElement ? n.parentElement.clientWidth : innerWidth) - 8;
+    n.style.maxWidth = max + "px";
+    let fs = 15; n.style.fontSize = fs + "px";
+    for (let k = 0; k < 14; k++) {
+      // lề hai bên theo tỉ lệ bề rộng khung (vì ảnh khung bị kéo giãn theo bề rộng)
+      const pad = Math.round(Math.max(28, Math.min(max, n.scrollWidth) * 0.15));
+      n.style.paddingLeft = n.style.paddingRight = pad + "px";
+      if (n.scrollWidth <= n.clientWidth + 1 || fs <= 11) break;
+      fs -= 0.5; n.style.fontSize = fs + "px";
+    }
+  };
+})();
 </script></body></html>
