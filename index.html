@@ -17616,6 +17616,7 @@ async function killCine(e,withArt,oldEl){if(!e||KILLED.has(e))return;KILLED.add(
   await sleepFx(pre);
   // 2) nổ tung
   safe(()=>SFX.play(boss?"killBoss":"killBlast",1));
+  if(withArt&&oldEl&&!(oldEl.complete&&oldEl.naturalWidth))await Promise.race([oldEl.decode?oldEl.decode().catch(()=>{}):0,new Promise(r=>setTimeout(r,200))]);
   let shard=false;if(vxok())shard=shatterAlong(ef,ck,withArt&&oldEl?oldEl:null,boss);
   if(shard){safe(()=>{SFX.play("shardBurst",1);haptic(boss?60:40);});if(ck)ck.style.visibility="hidden";if(withArt&&oldEl)oldEl.style.visibility="hidden";}
   const fl=document.createElement("i");fl.className="cvx-fl";ef.style.setProperty("--xc","255,230,190");ef.appendChild(fl);fl.animate([{opacity:0},{opacity:1,offset:.1},{opacity:0}],{duration:700,fill:"forwards"}).onfinish=()=>fl.remove();
@@ -17662,7 +17663,14 @@ function moOn(){const s=q("#combat");if(s&&!s._cvmo){s._cvmo=1;MO.observe(s,{sub
 moOn();setTimeout(moOn,1000);
 // kẻ địch không có ảnh "bị hạ": vẫn diễn trọn màn bị hạ (vỡ tan thành tro)
 if(has("hitEnemy")){const _h=hitEnemy;hitEnemy=function(e,n){const h0=e?e.hp:0;const r=_h.apply(this,arguments);
-  safe(()=>{if(e&&h0>0&&e.hp<=0&&typeof SLEEP_MUL!=="undefined"&&SLEEP_MUL){setTimeout(()=>{if(e._cvD)return;e._cvD=1;killCine(e,false);},90);}});return r;};}
+  safe(()=>{if(e&&h0>0&&e.hp<=0&&typeof SLEEP_MUL!=="undefined"&&SLEEP_MUL){e._cvEnd=performance.now()+1500;setTimeout(()=>{if(e._cvD)return;e._cvD=1;killCine(e,false);},90);}});return r;};}
+// mọi cách chết khác (chảy máu cuối lượt, gai, độc, hiệu ứng thẻ trừ máu trực tiếp…): quét sau mỗi lần vẽ lại trận đấu
+function killSweep(){if(typeof C==="undefined"||!C||!C.en||typeof SLEEP_MUL==="undefined"||!SLEEP_MUL)return;
+  for(const e of C.en){if(e.hp>0||e._cvD||e._cvQ)continue;e._cvQ=1;e._cvEnd=performance.now()+1500;
+    setTimeout(()=>{e._cvQ=0;if(e._cvD||e.hp>0)return;e._cvD=1;killCine(e,false);},90);}}
+if(has("renderCombat")){const _rc=renderCombat;renderCombat=function(){const r=_rc.apply(this,arguments);safe(killSweep);return r;};}
+// trận kết thúc ngay khi kẻ cuối gục → chờ màn bị hạ diễn xong rồi mới sang màn thắng
+if(has("victory")){const _vi=victory;victory=async function(){try{safe(killSweep);if(C&&C.en&&SLEEP_MUL){const now=performance.now();const t=Math.max(0,...C.en.map(e=>(e._cvEnd||0)-now));if(t>0)await new Promise(r=>setTimeout(r,Math.min(t,1500)));}}catch(x){}return _vi.apply(this,arguments);};}
 // giữ kẻ địch vừa bị hạ hiện trên màn đủ lâu để thấy trọn màn diễn (trước khi game dọn khung)
 
 // ---------------- 4) CHUỖI NHIỀU LÁ: càng dồn càng nổ to ----------------
@@ -19292,5 +19300,690 @@ if(typeof promptView==="function"){const _pv=promptView;promptView=function(id){
       fs -= 0.5; n.style.fontSize = fs + "px";
     }
   };
+})();
+</script><script id="cv540">// ===================== 5.40 — HIẾN KÝ ỨC & THANH RỖNG =====================
+// Giữa trận được đốt vĩnh viễn một lá bài hoặc một di vật để bùng sức mạnh. Mỗi lần hiến, Thanh Rỗng +1;
+// đủ 6 là hoá Rỗng (Hollow) — hành trình kết thúc. Nghỉ ở lửa trại có thể "Nhớ lại" để giảm.
+(function () {
+  if (window.__cv540) return; window.__cv540 = 1;
+  const VI = window.CV_LANG === "vi"; const T = (v, e) => VI ? v : e;
+  const q = s => document.querySelector(s);
+  const safe = f => { try { return f(); } catch (e) { } };
+  const has = n => typeof window[n] === "function";
+  const wait = ms => new Promise(r => setTimeout(r, ms * (typeof SLEEP_MUL !== "undefined" ? Math.max(SLEEP_MUL, 0) : 1)));
+  const vxok = () => safe(() => typeof vxOn === "function" && vxOn());
+  const MAXH = 6;
+  const KIN = new Set(["hollow", "boneknight", "abyssknight"]);
+  const CARD_DMG = { 0: 6, 1: 8, 2: 12, 3: 16, 4: 22 };
+  const REL_STR = { "": 3, r: 4, b: 5 };
+  const RR = () => (typeof R !== "undefined" && R) ? R : null;
+  const hol = () => (RR() && R.hollow) || 0;
+  const cp = k => safe(() => typeof comp === "function" && comp(k));
+  const uses = () => (C && C.kind === "b") ? 2 : 1;
+  const left = () => (typeof C !== "undefined" && C && hol() < MAXH) ? uses() - (C._memUsed || 0) : 0;
+  const inFight = () => typeof C !== "undefined" && C && C.en && C.en.some(e => e.hp > 0) && q("#combat.on");
+  const PEN = [
+    "",
+    T("Màu sắc nhạt đi. Lá đã đốt đôi khi vọng về tay ngươi thành Dư Âm (miễn phí, nửa sức).", "Colors fade. Burned cards sometimes return to your hand as Echoes (free, half strength)."),
+    T("Thế giới xám dần. Seraphine bắt đầu nhận ra.", "The world turns grey. Seraphine begins to notice."),
+    T("Chữ nghĩa phai: tên lá bài trên tay bị mờ.", "Words fade: card names in hand blur."),
+    T("Kẻ Rỗng xem ngươi là đồng loại: lượt đầu chúng do dự.", "Hollows take you for kin: they hesitate on the first turn."),
+    T("Quên cách đọc kẻ địch: lượt đầu mỗi trận, ý định chỉ hiện “?”.", "You forget how to read foes: first-turn intents show “?”."),
+    T("HOÁ RỖNG — ngươi thành Kẻ Rỗng. Chỉ số gần như không đổi, nhưng thế giới nhìn ngươi khác hẳn, và một kết thúc ẩn mở ra.", "HOLLOW — you become a Hollow. Your stats barely change, but the world sees you differently, and a hidden ending opens."),
+  ];
+  const cardDmg = c => { const d = CARDS[c.id]; if (!d || d.t === "cur") return 0; return (CARD_DMG[d.r] ?? 8) + (c.up ? 2 : 0); };
+  const relStr = id => REL_STR[(RELICS[id] && RELICS[id].tier) || ""] ?? 3;
+
+  // ---------- giao diện ----------
+  const st = document.createElement("style"); st.id = "cv540"; st.textContent = `
+#cvmem{position:absolute;right:14px;z-index:6;width:42px;height:42px;border-radius:50%;border:0;padding:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#cvmem .rg{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from -90deg,var(--hc,#9c8cc8) 0 var(--hp,0%),rgba(255,255,255,.12) 0 100%);-webkit-mask:radial-gradient(circle,transparent 16px,#000 17px);mask:radial-gradient(circle,transparent 16px,#000 17px)}
+#cvmem .sg{position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(from -90deg,transparent 0 58deg,rgba(10,6,4,.95) 58deg 60deg);-webkit-mask:radial-gradient(circle,transparent 16px,#000 17px);mask:radial-gradient(circle,transparent 16px,#000 17px)}
+#cvmem .cr{position:absolute;inset:5px;border-radius:50%;background:radial-gradient(circle at 50% 60%,#ffb35a,#c2410c 55%,#3a0e02);box-shadow:0 0 12px rgba(255,120,40,.85),inset 0 -3px 6px rgba(0,0,0,.5);display:grid;place-items:center}
+#cvmem .cr svg{width:18px;height:18px;fill:#fff3d6;filter:drop-shadow(0 0 3px #ff8a2a)}
+#cvmem.off .cr{background:radial-gradient(circle at 50% 60%,#6b5a4c,#2e241d 60%,#120c08);box-shadow:none}#cvmem.off .cr svg{fill:#8e7d6c;filter:none}
+#cvmem:not(.off) .cr{animation:cvmemP 2.2s ease-in-out infinite}
+@keyframes cvmemP{50%{box-shadow:0 0 20px rgba(255,140,50,1),inset 0 -3px 6px rgba(0,0,0,.5)}}
+#cvmem i.n{position:absolute;right:-4px;top:-4px;min-width:16px;height:16px;border-radius:8px;background:#1a1210;border:1px solid #c9a46a;color:#f3d39a;font:700 10px/14px sans-serif;font-style:normal;text-align:center;padding:0 3px}
+#cvmemP{position:absolute;inset:0;z-index:60;background:rgba(6,4,3,.72);display:flex;flex-direction:column;justify-content:flex-end}
+#cvmemP .sh{background:linear-gradient(#1d1512,#120c0a);border-top:1px solid #8a6a3e;border-radius:18px 18px 0 0;padding:14px 14px calc(14px + var(--sab,0px));max-height:78%;display:flex;flex-direction:column;box-shadow:0 -10px 40px rgba(0,0,0,.7)}
+#cvmemP h3{margin:0;font:700 19px var(--fh,serif);color:#ffd9a8;text-align:center;letter-spacing:.04em}
+#cvmemP .sub{color:#bfae98;font-size:12.5px;text-align:center;margin:4px 6px 8px;line-height:1.4}
+#cvmemP .hm{display:flex;gap:4px;justify-content:center;margin:2px 0 4px}
+#cvmemP .hm i{width:26px;height:6px;border-radius:3px;background:rgba(255,255,255,.12)}#cvmemP .hm i.f{background:#9c8cc8;box-shadow:0 0 6px #9c8cc8}#cvmemP .hm i.nx{background:#ff7a3a;animation:cvmemB 1s infinite}
+@keyframes cvmemB{50%{opacity:.35}}
+#cvmemP .wn{font-size:12px;text-align:center;color:#ffb38a;margin-bottom:8px;line-height:1.35}#cvmemP .wn.dd{color:#ff5a4a;font-weight:700}
+#cvmemP .tb{display:flex;gap:6px;margin-bottom:8px}#cvmemP .tb button{flex:1;padding:8px;border-radius:10px;border:1px solid #5a4630;background:#221915;color:#cdb38c;font-weight:700}
+#cvmemP .tb button.on{background:#4a2a14;color:#ffe0b0;border-color:#c9864a}
+#cvmemP .ls{overflow:auto;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding-bottom:6px;min-height:120px}
+#cvmemP .it{text-align:left;padding:8px 9px;border-radius:10px;border:1px solid #3e3024;background:#1a1311;color:#eadbc6;font-size:12.5px;line-height:1.3}
+#cvmemP .it b{display:block;font-size:13.5px;color:#ffe6c4;margin-bottom:2px}#cvmemP .it small{color:#e0995a;font-weight:700}
+#cvmemP .it.sel{border-color:#ff9a4a;background:#3a1f10;box-shadow:0 0 0 1px #ff9a4a inset}
+#cvmemP .ft{display:flex;gap:8px;margin-top:8px}#cvmemP .ft button{flex:1;padding:12px;border-radius:12px;font-weight:800;font-size:15px;border:1px solid #6b5236;background:#241a15;color:#d9c3a3}
+#cvmemP .ft .go{background:linear-gradient(#e06a24,#8e2a08);color:#fff3e0;border-color:#ffb070}#cvmemP .ft .go.dd{background:linear-gradient(#b3261e,#4a0806)}#cvmemP .ft .go:disabled{opacity:.4}
+.cvmemB{position:fixed;left:50%;top:40%;z-index:70;pointer-events:none;transform:translate(-50%,-50%)}
+.cvmemB .card{transform:scale(1.25);transform-origin:50% 50%}
+.cvmemB .rl{min-width:180px;padding:18px 16px;border-radius:14px;border:1px solid #c9a46a;background:radial-gradient(#3a2414,#140c08);color:#ffe6c4;text-align:center;font:700 17px var(--fh,serif);box-shadow:0 0 30px rgba(255,140,60,.5)}
+.cvmemB .rl .ic{width:44px;height:44px;display:block;margin:0 auto 8px}
+.cvmemT{position:fixed;left:0;right:0;top:calc(40% + 130px);z-index:71;pointer-events:none;text-align:center;font:italic 600 15px var(--fh,serif);color:#e8d8c4;text-shadow:0 2px 6px #000}
+.cvmemT s{color:#ffbd85;text-decoration-thickness:2px}
+#cvhv{position:fixed;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 45%,rgba(70,66,74,var(--ha,0)) 100%);transition:background .8s}
+html.cvh3 #combat .hand .card .cn{filter:blur(3px);opacity:.75}
+.cvhol{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:radial-gradient(rgba(20,18,24,.6),rgba(4,4,6,.97));pointer-events:none;text-align:center}
+.cvhol h1{font:900 clamp(34px,11vw,58px) var(--fh,serif);color:#d8d2e0;letter-spacing:.08em;margin:0;text-shadow:0 0 24px #6a5a9a}
+.cvhol p{color:#a99fb8;font-style:italic;margin-top:10px;font-size:15px;line-height:1.5}.cvhol small{font-style:normal;color:#8d84a0;font-size:13px}.cvhol .hr{list-style:none;padding:0;margin:14px auto 12px;max-width:320px;text-align:left;color:#d6cfe2;font-size:14px;line-height:1.45}.cvhol .hr li{padding:5px 0 5px 18px;position:relative;border-top:1px solid rgba(160,150,190,.18)}.cvhol .hr b{color:#e9e2f4}.cvhol .hr li::before{content:"✦";position:absolute;left:0;color:#9c8cc8}
+html.cvh6 #combat .bgimg,html.cvh6 #map .bgimg,html.cvh6 #hub .bgimg{filter:grayscale(.85) brightness(.8)}html.cvh6 #combat .pname{color:#b9b2c6;letter-spacing:.06em}
+`; document.head.appendChild(st);
+  const flameSvg = `<svg viewBox="0 0 24 24"><path d="M12 2c1 4-3 5-3 9a3 3 0 006 0c0-1.5-.8-2.6-1.5-3.5 2.6 1 5.5 3.7 5.5 7.5A7 7 0 015 15c0-5.5 5-7.5 7-13z"/></svg>`;
+
+  function vignette() {
+    let v = q("#cvhv"); if (!v) { v = document.createElement("div"); v.id = "cvhv"; document.body.appendChild(v); }
+    const h = (RR() && !R.practice) ? hol() : 0;
+    v.style.setProperty("--ha", [0, .28, .45, .58, .68, .78, .9][Math.min(h, 6)]);
+    document.documentElement.classList.toggle("cvh3", h >= 3); document.documentElement.classList.toggle("cvh6", h >= MAXH);
+  }
+  function btn() {
+    const cb = q("#combat"); if (!cb) return;
+    let b = q("#cvmem");
+    if (!inFight() || !RR() || R.practice) { if (b) b.style.display = "none"; return; }
+    if (!b) {
+      b = document.createElement("button"); b.id = "cvmem"; b.setAttribute("aria-label", T("Hiến Ký Ức", "Offer a Memory"));
+      b.innerHTML = `<span class="rg"></span><span class="sg"></span><span class="cr">${flameSvg}</span><i class="n"></i>`;
+      b.onclick = ev => { ev.stopPropagation(); openPanel(); };
+      cb.appendChild(b);
+    }
+    safe(() => { const u = typeof UIA !== "undefined" && UIA.ui_mem_btn; const cr = b.querySelector(".cr"); if (u && cr.dataset.u !== u) { cr.dataset.u = u; cr.style.background = `url(${u}) center/cover`; cr.querySelector("svg").style.display = "none"; } });
+    const pb = cb.querySelector(".pbar"); if (pb) { const r = pb.getBoundingClientRect(), r0 = cb.getBoundingClientRect(); b.style.top = (r.top - r0.top - 30) + "px"; }
+    b.style.display = "";
+    const h = hol(); b.style.setProperty("--hp", (h / MAXH * 100) + "%"); b.style.setProperty("--hc", h >= 5 ? "#ff5a4a" : h >= 3 ? "#b08cd8" : "#9c8cc8");
+    const l = left(); b.classList.toggle("off", l <= 0 || (C && C.busy));
+    b.querySelector(".n").textContent = l > 0 ? l : "";
+    b.querySelector(".n").style.display = l > 0 ? "" : "none";
+  }
+
+  function openPanel(opt) {
+    opt = opt || {};
+    if (!opt.onPick && (!inFight() || left() <= 0 || (C && C.busy))) { safe(() => toast(hol() >= MAXH ? T("Ngươi đã Rỗng — chẳng còn gì để hiến. Hãy Nhớ lại ở lửa trại.", "You are Hollow — nothing left to offer. Remember at a bonfire.") : left() <= 0 ? T("Trận này đã hiến đủ.", "No more offerings this fight.") : T("Chờ một chút…", "Wait a moment…"))); return; }
+    safe(() => AU.play("ui", 1));
+    const host = opt.host || q("#combat") || document.body; const P = document.createElement("div"); P.id = "cvmemP";
+    if (host === document.body) P.style.position = "fixed";
+    const h = hol(), nx = h + (opt.noHollow ? 0 : 1);
+    let tab = "card", sel = null;
+    const cards = R.deck.slice().sort((a, b) => cardDmg(b) - cardDmg(a));
+    const rels = R.relics.slice();
+    const eC = opt.effCard || (c => { const dm = cardDmg(c); return dm ? T(`${dm} sát thương toàn bộ · +1 ⚡`, `${dm} dmg to all · +1 ⚡`) : "+1 ⚡"; });
+    const eR = opt.effRel || (k => T(`+${relStr(k)} Sức Mạnh · +1 ⚡ mỗi lượt (trận này)`, `+${relStr(k)} Strength · +1 ⚡ each turn (this fight)`));
+    const render = () => {
+      const items = tab === "card"
+        ? cards.map((c, i) => `<button class="it ${sel === i ? "sel" : ""}" data-i="${i}"><b>${esc(CARDS[c.id].n)}${c.up ? "+" : ""}</b><small>${eC(c)}</small></button>`).join("")
+        : rels.length ? rels.map((k, i) => `<button class="it ${sel === i ? "sel" : ""}" data-i="${i}"><b>${esc(RELICS[k].n)}</b><small>${eR(k)}</small></button>`).join("") : `<div class="sub" style="grid-column:1/-1">${T("Không còn di vật nào.", "No relics left.")}</div>`;
+      const dd = !opt.noHollow && nx >= MAXH;
+      P.innerHTML = `<div class="sh">
+        <h3>${opt.title || "🔥 " + T("Hiến Ký Ức", "Offer a Memory")}</h3>
+        <div class="sub">${opt.sub || T("Đốt vĩnh viễn một ký ức để bùng sức mạnh ngay. Thứ đã đốt sẽ mất hẳn trong hành trình này.", "Burn a memory forever for instant power. What you burn is gone for the rest of this journey.")}</div>
+        ${opt.noHollow ? "" : `<div class="hm">${Array.from({ length: MAXH }, (_, i) => `<i class="${i < h ? "f" : i === h ? "nx" : ""}"></i>`).join("")}</div>
+        <div class="wn ${dd ? "dd" : ""}">${T("Thanh Rỗng", "Hollowing")} ${h}→${nx}: ${PEN[Math.min(nx, MAXH)]}</div>`}
+        <div class="tb"><button data-t="card" class="${tab === "card" ? "on" : ""}">${T("Lá bài", "Cards")} (${cards.length})</button><button data-t="rel" class="${tab === "rel" ? "on" : ""}">${T("Di vật", "Relics")} (${rels.length})</button></div>
+        <div class="ls">${items}</div>
+        <div class="ft"><button class="no">${T("Thôi", "Cancel")}</button><button class="go ${dd ? "dd" : ""}" ${sel === null ? "disabled" : ""}>${dd ? T("🔥 Đốt — và hoá Rỗng", "🔥 Burn — and go Hollow") : (opt.go || T("🔥 Đốt", "🔥 Burn"))}</button></div></div>`;
+      P.querySelectorAll(".tb button").forEach(x => x.onclick = () => { tab = x.dataset.t; sel = null; render(); });
+      P.querySelectorAll(".it").forEach(x => x.onclick = () => { sel = +x.dataset.i; safe(() => AU.play("sel", 1)); render(); });
+      P.querySelector(".no").onclick = () => { close(); if (opt.onCancel) opt.onCancel(); };
+      P.querySelector(".go").onclick = () => { if (sel === null) return; const s = sel, t = tab; close();
+        if (opt.onPick) opt.onPick(t, t === "card" ? cards[s] : rels[s]); else if (t === "card") burnCard(cards[s].u); else burnRelic(rels[s]); };
+    };
+    const close = () => P.remove();
+    P.onclick = e => { if (e.target === P) { close(); if (opt.onCancel) opt.onCancel(); } };
+    render(); host.appendChild(P);
+  }
+  // xoá vĩnh viễn một ký ức (không kèm hiệu ứng) — dùng cho Gọi Tên / Tháp Quạ
+  function forget(t, item) {
+    if (t === "card") { const i = R.deck.findIndex(c => c.u === item.u); if (i >= 0) { (R.burned = R.burned || []).push([item.id, item.up ? 1 : 0]); R.deck.splice(i, 1); } safe(() => { if (typeof GOT !== "undefined" && typeof gotSnap === "function") GOT.snap = gotSnap(); });
+      if (typeof C !== "undefined" && C && C.hand) stripFromCombat(item.u); }
+    else { const i = R.relics.indexOf(item); if (i >= 0) R.relics.splice(i, 1); }
+  }
+
+  // ---------- cảnh đốt ----------
+  async function burnFx(html, name) {
+    if (typeof SLEEP_MUL !== "undefined" && !SLEEP_MUL) return;
+    const w = document.createElement("div"); w.className = "cvmemB"; w.innerHTML = html; document.body.appendChild(w);
+    const t = document.createElement("div"); t.className = "cvmemT"; t.innerHTML = `<s>${esc(name)}</s><br>${T("Ngươi không còn nhớ nó nữa.", "You no longer remember it.")}`; t.style.opacity = 0; document.body.appendChild(t);
+    const r = w.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2;
+    safe(() => { AU.play("crkGlow", 1); haptic(25); });
+    w.animate([{ opacity: 0, transform: "translate(-50%,-40%) scale(.8)" }, { opacity: 1, transform: "translate(-50%,-50%) scale(1)" }], { duration: 260, easing: "cubic-bezier(.2,.9,.3,1)", fill: "forwards" });
+    await wait(380);
+    safe(() => { if (vxok()) { vxEmbers(x, y + r.height * .35, 50, "255,150,70", r.width * .5, 300, 2); } });
+    // cháy từ dưới lên: mép cháy sáng + tro bay
+    const a = w.animate([{ clipPath: "inset(0 0 0 0)", filter: "brightness(1)" }, { clipPath: "inset(0 0 0 0)", filter: "brightness(1.6) sepia(.6)", offset: .15 }, { clipPath: "inset(0 0 100% 0)", filter: "brightness(2.2) sepia(1) saturate(2)" }], { duration: 900, easing: "ease-in", fill: "forwards" });
+    t.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 250, fill: "forwards" });
+    const iv = setInterval(() => safe(() => { if (vxok()) { const rr = w.getBoundingClientRect(); vxSparks(x, rr.top + rr.height * .85, 6, "255,170,80", { speed: 260, grav: -260 }); } }), 90);
+    await new Promise(res => { a.onfinish = res; setTimeout(res, 1000); }); clearInterval(iv);
+    safe(() => { AU.play("fireV", 1); if (vxok()) { vxFlash(x, y, innerWidth, "255,170,90", .22); vxRing(x, y, innerWidth * .5, "255,150,70", .5); } });
+    w.remove(); setTimeout(() => t.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: "forwards" }).onfinish = () => t.remove(), 500);
+  }
+  function stripFromCombat(u) { for (const k of ["hand", "draw", "disc", "exh"]) if (C[k]) { const i = C[k].findIndex(c => c.u === u); if (i >= 0) C[k].splice(i, 1); } }
+  async function afterBurn(kind) {
+    if (cp("mira")) { const g = kind === "rel" ? 40 : 15; R.gold += g; safe(() => toast(T(`Mira giữ lại thứ ngươi quên: +${g} vàng`, `Mira keeps what you forgot: +${g} gold`))); }
+    if (cp("nyx") && R._nyxAct !== R.act) { R._nyxAct = R.act; if (inFight()) C._memUsed = (C._memUsed || 0) + 1; safe(save); safe(() => toast(T("Nyx ôm ký ức ấy vào giấc mơ của nàng — Thanh Rỗng không tăng.", "Nyx takes that memory into her dream — Hollowing does not rise."))); return false; }
+    R.hollow = hol() + 1; if (inFight()) C._memUsed = (C._memUsed || 0) + 1; safe(save); vignette();
+    if (R.hollow >= MAXH) { R.hollow = MAXH; await goHollow(); return false; }
+    if (R.hollow >= 3) safe(() => toast(T("Thanh Rỗng ", "Hollowing ") + R.hollow + "/6 — " + PEN[R.hollow]));
+    return false;
+  }
+  async function checkWin() { if (C && C.en && C.en.every(e => e.hp <= 0)) { await wait(250); await victory(); return true; } return false; }
+
+  async function burnCard(u) {
+    if (!inFight() || left() <= 0) return;
+    const i = R.deck.findIndex(c => c.u === u); if (i < 0) return; const c = R.deck[i]; const d = CARDS[c.id];
+    C.busy = true;
+    try {
+      (R.burned = R.burned || []).push([c.id, c.up ? 1 : 0]); R.deck.splice(i, 1); safe(() => { if (typeof GOT !== "undefined" && typeof gotSnap === "function") GOT.snap = gotSnap(); }); stripFromCombat(u); safe(renderCombat);
+      await burnFx(cardHTML(c), d.n + (c.up ? "+" : ""));
+      const dmg = cardDmg(c);
+      if (dmg) {
+        safe(() => { AU.play("killBlast", 1); if (vxok()) { vxShock(innerWidth / 2, innerHeight * .32, innerWidth * 1.2, .55); } if (typeof vxShakeEl === "function") vxShakeEl(q("#combat"), 10, 320); });
+        for (const e of C.en.filter(x => x.hp > 0)) { hitEnemy(e, dmg); safe(() => vfx(enEl(e)?.querySelector(".ef"), "fire")); }
+      }
+      C.energy += 1;
+      const dead = await afterBurn("card"); if (dead) return;
+    } finally { if (C) C.busy = false; safe(renderCombat); }
+    await checkWin();
+  }
+  async function burnRelic(id) {
+    if (!inFight() || left() <= 0) return;
+    const i = R.relics.indexOf(id); if (i < 0) return;
+    C.busy = true;
+    try {
+      R.relics.splice(i, 1); safe(renderCombat);
+      const ic = safe(() => uiIc("relic_" + (RELICS[id].tier || "n"), "relic")) || "";
+      await burnFx(`<div class="rl">${ic}${esc(RELICS[id].n)}</div>`, RELICS[id].n);
+      const s = relStr(id); C.p.st.s = (C.p.st.s || 0) + s; C._memE = (C._memE || 0) + 1; C.energy += 1;
+      safe(() => { AU.play("buffV", 1); if (vxok()) { const o = q("#orb"); if (o) { const r = o.getBoundingClientRect(); vxRing(r.left + r.width / 2, r.top + r.height / 2, 120, "255,140,60", .5); vxEmbers(r.left + r.width / 2, r.top, 30, "255,140,60", 40, 200, 1.5); } } });
+      safe(() => floatAt(q("#orb"), "+" + s + " " + T("Sức Mạnh", "STR"), "buff"));
+      const dead = await afterBurn("rel"); if (dead) return;
+    } finally { if (C) C.busy = false; safe(renderCombat); }
+  }
+
+  async function goHollow() {
+    safe(() => { AU.play("bellToll", 1); haptic(60); });
+    const o = document.createElement("div"); o.className = "cvhol";
+    o.innerHTML = `<div><h1>${T("HOÁ RỖNG", "HOLLOW")}</h1><p>${T("Ngươi đã quên quá nhiều — kể cả cách sợ hãi.", "You have forgotten too much — even how to be afraid.")}</p><ul class="hr">${T("<li>Ngươi được gọi là <b>Kẻ Rỗng</b>. Các nàng, kẻ thù và cả ngọn lửa sẽ đối xử với ngươi khác đi</li><li>+1 Sức Mạnh đầu trận · +25% linh hồn và vàng</li><li>Không thể hiến ký ức hay gọi tên thật</li><li>Mở một kết thúc ẩn ở ngai của Nyx</li>", "<li>You are called <b>the Hollow</b>. The women, your foes and the flame itself treat you differently</li><li>+1 Strength at fight start · +25% souls and gold</li><li>You can't offer memories or speak true names</li><li>A hidden ending opens at Nyx's throne</li>")}</ul><small>${T("Muốn quay lại, hãy Nhớ lại ở lửa trại.", "To come back, Remember at a bonfire.")}</small></div>`;
+    safe(async () => { const u = await IMG.url("cg_hollow"); if (u) o.style.background = `radial-gradient(rgba(20,18,24,.25),rgba(4,4,6,.85)),url(${u}) center/cover`; });
+    document.body.appendChild(o); o.style.pointerEvents = "auto"; o.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900, fill: "forwards" });
+    await new Promise(res => { const end = () => { o.onclick = null; o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: "forwards" }).onfinish = () => o.remove(); res(); }; setTimeout(() => { o.onclick = end; }, 900); setTimeout(end, 9000); });
+    document.documentElement.classList.add("cvh6");
+    return false;
+  }
+
+  // ---------- hệ quả của Thanh Rỗng trong trận ----------
+  if (has("renderCombat")) { const _rc = renderCombat; renderCombat = function () { const r = _rc.apply(this, arguments);
+    safe(() => { if (hol() >= 5 && C && C.turn <= 1) q("#combat").querySelectorAll(".en .intent b").forEach(b => { if (b.textContent !== "?") b.textContent = "?"; }); });
+    safe(() => { const n = q("#combat .pname"); if (!n) return; if (hol() >= MAXH) { if (n.dataset.h !== "1") { n.dataset.o = n.textContent; n.dataset.h = "1"; n.textContent = T("Kẻ Rỗng", "The Hollow"); } } else if (n.dataset.h === "1") { n.dataset.h = ""; n.textContent = n.dataset.o || n.textContent; } });
+    safe(btn); return r; }; }
+  if (has("startTurn")) { const _st = startTurn; startTurn = function () { const r = _st.apply(this, arguments);
+    const post = () => safe(() => {
+      if (!C) return;
+      if (C._memE) { C.energy += C._memE; }
+      if (hol() >= 1 && R.burned && R.burned.length && C.hand.length < 10 && Math.random() < Math.min(cp("morw") ? .6 : .36, .06 * hol() * (cp("morw") ? 2 : 1))) {
+        const [id, up] = R.burned[Math.floor(Math.random() * R.burned.length)]; if (CARDS[id] && CARDS[id].t !== "cur") { const c = mkCard(id, up); c._echo = 1; C.hand.push(c); C._echoN = (C._echoN || 0) + 1;
+          safe(() => toast(T("Dư âm ký ức: ", "Memory echo: ") + CARDS[id].n)); } }
+      if (C.turn === 1 && !C._hol6) { C._hol6 = 1;
+        if (hol() >= MAXH) { C.p.st.s = (C.p.st.s || 0) + 1; safe(() => floatAt(q("#orb"), T("+1 Sức Mạnh (Rỗng)", "+1 STR (Hollow)"), "buff")); }
+        if (hol() >= 4) for (const e of C.en) if (KIN.has(e.id) && e.hp > 0) e.intent = { n: T("Do dự — nhìn ngươi như đồng loại", "Hesitates — sees you as kin"), hes: 1 }; }
+      renderCombat(); });
+    if (r && typeof r.then === "function") return r.then(v => { post(); return v; }); post(); return r; }; }
+  if (has("combat")) { const _cb = combat; combat = function () { const r = _cb.apply(this, arguments); safe(vignette); setTimeout(() => safe(btn), 60); return r; }; }
+  if (has("show")) { const _sh = show; show = function (id) { const r = _sh.apply(this, arguments); safe(vignette);
+    safe(() => { if (id === "map" && RR() && !R.practice) { if (R._hAct === undefined) R._hAct = R.act; else if (R._hAct !== R.act) { R._hAct = R.act; if (cp("sera") && hol() > 0) { R.hollow--; safe(save); vignette(); toast(T("Seraphine chúc phúc cho chặng mới — Thanh Rỗng −1.", "Seraphine blesses the new road — Hollowing −1.")); } } } }); if (id !== "combat") { const b = q("#cvmem"); if (b) b.style.display = "none"; const P = q("#cvmemP"); if (P) P.remove(); } return r; }; }
+  if (has("beginRun")) { const _br = beginRun; beginRun = function () { const r = _br.apply(this, arguments); safe(() => { if (RR()) R.hollow = 0; vignette(); }); return r; }; }
+
+  // Kẻ Rỗng: +25% linh hồn & vàng (như Hollow trong DS3: chỉ số chênh rất ít)
+  if (has("victory")) { const _viH = victory; victory = function () {
+    if (hol() >= MAXH && RR()) { const g0 = R.gold, s0 = R.souls; let n = 0; const iv = setInterval(() => { if (!RR() || ++n > 30) return clearInterval(iv);
+      if (R.gold > g0 || R.souls > s0) { clearInterval(iv); const bg = Math.round((R.gold - g0) * .25), bs = Math.round((R.souls - s0) * .25); R.gold += bg; R.souls += bs; safe(save); safe(() => toast(T(`Kẻ Rỗng nhặt thêm: +${bg} vàng · +${bs} linh hồn`, `The Hollow scavenges: +${bg} gold · +${bs} souls`))); } }, 200); }
+    return _viH.apply(this, arguments); }; }
+  // ---------- lửa trại: "Nhớ lại" ----------
+  const RECALL = "__recall";
+  if (has("vn")) { const _vn = vn; vn = async function (o) {
+    if (o && o.slot === "bg_rest" && o.choices && o.choices.length && RR() && hol() > 0 && !R.practice) {
+      const n0 = o.choices.length; const need = Math.min(hol(), (hol() >= MAXH ? 3 : 2) + (cp("sera") ? 1 : 0));
+      const o2 = Object.assign({}, o, { choices: o.choices.concat([{ t: T(`Nhớ lại (Thanh Rỗng −${need})`, `Remember (Hollowing −${need})`), hot: 1 }]) });
+      const r = await _vn.call(this, o2);
+      if (r === n0) {
+        safe(() => AU.play("twinkle", 1));
+        try { await _vn.call(this, { slot: "cg_recall", fb: "bg_rest", lines: [T("~Người Giữ Lửa đặt tay lên trán ngươi. Hơi ấm lan dần — vài ký ức tưởng đã mất lặng lẽ quay về.", "~The Fire Keeper lays her hand on your brow. Warmth spreads slowly — a few memories you thought lost quietly return.")] }); } catch (e) { }
+        R.hollow = Math.max(0, hol() - need); safe(save); vignette();
+        safe(() => toast(T("Vài ký ức đã trở lại. Thanh Rỗng: ", "Some memories return. Hollowing: ") + R.hollow + "/6"));
+        R._recallHack = 1; return o.choices.length + 99;   // rơi vào nhánh bạn đồng hành rỗng → bị bỏ qua bên dưới
+      }
+      return r;
+    }
+    return _vn.apply(this, arguments); }; }
+  if (has("playHeroEvent")) { const _ph = playHeroEvent; playHeroEvent = async function (h) { if (RR() && R._recallHack && !h) { delete R._recallHack; return; } return _ph.apply(this, arguments); }; }
+
+
+  // ---------- ô ảnh mới trong Xưởng Ảnh ----------
+  safe(() => {
+    if (typeof SLOTS === "undefined" || typeof SLOT_BY_ID === "undefined") return;
+    const Q = typeof W2_Q !== "undefined" ? W2_Q : "masterpiece, best quality, amazing quality, very aesthetic, absurdres, newest";
+    const STY = typeof W2_STY !== "undefined" ? W2_STY : "anime coloring, dark fantasy, gothic, dramatic lighting, cinematic lighting";
+    const post = (pos, sl) => safe(() => typeof w2post === "function" ? w2post(pos, sl) : pos) || pos;
+    const NG = (SLOT_BY_ID.bg_death && SLOT_BY_ID.bg_death.neg) || (typeof NEG !== "undefined" ? NEG : "");
+    const put = (sl, afterId) => { if (SLOT_BY_ID[sl.id]) return; let i = afterId ? SLOTS.findIndex(x => x.id === afterId) : -1;
+      if (i >= 0) { while (SLOTS[i + 1] && SLOTS[i + 1].id.startsWith(afterId + "_")) i++; SLOTS.splice(i + 1, 0, sl); } else SLOTS.push(sl); SLOT_BY_ID[sl.id] = sl; };
+    // Giải thoát — 5 boss + 6 tinh anh
+    const FREE = {
+      gwyndra: "(kneeling:1.1), sword planted in ground, both hands resting on pommel, northern castle gate, sunrise behind her",
+      morrigan: "standing on tower top, crows perched calmly on her shoulders, holding single black feather to chest, full moon turning warm",
+      ornisa: "kneeling in prayer, hands clasped, eyes closed, warm golden light from above, cathedral",
+      seline: "black wings turning white at the tips, floating white feathers, hands clasped at chest, single beam of warm light, cathedral",
+      nyx: "(kneeling:1.1), holding her crown in both hands on lap, looking up, violet mist parting, warm firelight on face",
+      arachne: "sitting among glowing silk threads, threads turning into light, shy smile, collapsed hallway",
+      dryad: "sitting among roots, flowers blooming in her hair, new green leaves sprouting, warm sunlight through ruined garden",
+      lamia: "coiled tail resting peacefully, hand on own chest, eyes half-closed, warm candlelight",
+      dullahan: "holding her own head gently against chest with both arms, the head smiling softly with eyes open, blue ghost flame turning warm golden",
+      succubus: "kneeling, hands clasped in prayer, folded wings, tears of joy, warm light",
+      vampire: "sitting by tall broken window, first sunrise light on her face, eyes closed, peaceful smile, no fear"};
+    const COM = "(peaceful:1.15), (liberated:1.1), gentle smile, tears of relief, soft warm light, glowing light particles, ash turning into light particles, intact clothes, clean skin, full body, looking at viewer";
+    for (const [k, pose] of Object.entries(FREE)) {
+      const base = SLOT_BY_ID["en_" + k]; if (!base) continue;
+      const idt = (safe(() => enIdent(k)) || "").split(", ").filter(t => t && !/greatsword|sword|staff|scythe|whip|spear|lance|weapon|grin|smirk|evil|crown of black fire|looking down at viewer|blood/.test(t)).map(t => t.replace(/^hollowed /, "").replace(/blackened |corrupted |rotting |rotten |decaying /g, "")).join(", ");
+      const nm = (ENEMIES[k] && ENEMIES[k].n || k).split(" — ")[0];
+      const sl = { id: "en_" + k + "_free", g: base.g, n: (ENEMIES[k] ? ENEMIES[k].n : k) + T(" — Giải thoát", " — Liberated"), neg: (base.neg || NG) + ", blood, wounds, injury, angry, evil smile, attacking, weapon raised, crying in pain",
+        rec: 1, opt: true, nsfw: false, big: false, land: 0, note: T("Ảnh thường — dùng nguyên prompt. Khung DỌC như ảnh kẻ thù.", "Safe image — use the prompt as is. PORTRAIT like the enemy art."),
+        desc: T(`${nm} được giải thoát — gọi đúng tên thật, nàng nhớ lại mình là ai. Dùng cho lựa chọn «Giải thoát» sau khi hạ nàng (đợt 2 — Tên Thật). Có thể vẽ trước.`, `${nm} set free — her true name is spoken and she remembers who she was. Used for the «Liberate» choice after defeating her (update 2 — True Names). You can make it now.`) };
+      sl.pos = post([Q, "1girl, solo, mature female", idt, pose, COM, STY.replace("dramatic lighting", "warm lighting")].join(", "), sl);
+      put(sl, "en_" + k);
+    }
+    // Cảnh Hoá Rỗng & Nhớ lại
+    const g = SLOTS.some(x => x.g === "Cảnh sự kiện") ? "Cảnh sự kiện" : (SLOT_BY_ID.bg_death && SLOT_BY_ID.bg_death.g);
+    const hollow = { id: "cg_hollow", g, n: T("Hoá Rỗng (Thanh Rỗng đầy)", "Hollow (Hollowing full)"), neg: NG + ", face, visible face, eyes, 1girl, smile, bright colors", rec: 1, opt: true, nsfw: false, big: true, land: 0,
+      note: T("Ảnh an toàn — dùng nguyên prompt. Khung DỌC.", "Safe image — use the prompt as is. PORTRAIT."),
+      desc: T("Màn «HOÁ RỖNG» khi Thanh Rỗng đầy 6: Kẻ Tro Tàn trùm mũ (không lộ mặt) quỳ trong tro, các mảnh ký ức phát sáng trôi đi mất.", "The «HOLLOW» screen when Hollowing reaches 6: the hooded Ashen One (face never shown) kneels in ash while glowing memory fragments drift away.") };
+    hollow.pos = post([Q, "1other, solo, hooded, (faceless:1.2), (face in shadow:1.25), ragged ash grey hooded cloak, kneeling in ash, (cracked grey skin:1.1), grey hands, (glowing memory fragments drifting away:1.2), torn pages turning to ash, fading light particles, ruined shrine, cold grey ash, desaturated, wide shot, from side", STY].join(", "), hollow);
+    put(hollow);
+    const sw = typeof W2_ID !== "undefined" && W2_ID.sera;
+    const recall = { id: "cg_recall", g, n: T("Nhớ lại bên lửa trại", "Remembering by the bonfire"), neg: NG + ", 1boy, male focus, multiple girls", rec: 1, opt: true, nsfw: false, big: true, land: 0,
+      note: T("Ảnh an toàn — dùng nguyên prompt. Khung DỌC.", "Safe image — use the prompt as is. PORTRAIT."),
+      desc: T("Khi chọn «Nhớ lại» ở lửa trại: Seraphine đặt tay lên trán ngươi (góc nhìn thứ nhất), ký ức phát sáng quay về bên đống lửa.", "When choosing «Remember» at a bonfire: Seraphine lays her hand on your brow (first-person view) as glowing memories return by the fire.") };
+    recall.pos = post([Q, "1girl, solo, mature female", sw ? [sw.look, sw.eyes, sw.wear, sw.body].filter(Boolean).join(", ") : "grey hair, long hair, pale skin, blindfold, hood, grey robe", "gentle smile, (pov:1.15), (reaching towards viewer:1.1), hand touching viewer's forehead, sitting by bonfire, warm firelight, glowing embers, (glowing light particles flowing into viewer:1.1), night, ruined shrine, upper body", STY.replace("dramatic lighting", "warm lighting")].join(", "), recall);
+    put(recall);
+    // Nút Hiến Ký Ức (ChatGPT, nền trong suốt)
+    if (typeof UI_SLOTS !== "undefined" && UI_SLOTS[0] && !SLOT_BY_ID.ui_mem_btn) { const b0 = UI_SLOTS[0];
+      const u = { id: "ui_mem_btn", g: b0.g, n: T("Nút Hiến Ký Ức (trong trận)", "Offer a Memory button (in combat)"), neg: b0.neg, rec: 1, opt: true, nsfw: false, big: false, ui: 1, note: b0.note,
+        desc: T("Huy hiệu tròn ở góc phải, trên nút Kết thúc lượt. Ảnh VUÔNG, nền trong suốt; game tự vẽ vòng Thanh Rỗng quanh nó.", "Round badge at the right, above End Turn. SQUARE, transparent background; the game draws the Hollowing ring around it."),
+        pos: "Create a single round game icon for a dark-fantasy mobile card game. FORMAT: square 1024x1024. TRANSPARENT background (PNG with alpha) — no backdrop, nothing outside the circle. SUBJECT: a small round medallion of dark cracked iron with a thin aged-gold rim; in its center a torn old parchment page curling and burning, consumed by a bright ember-orange flame, tiny embers and grey ash flakes drifting up. The flame is the brightest thing; everything else is dark and matte. STYLE: matte painted dark fantasy, aged dark gold (#c9a46a, not bright yellow), one hot accent: ember orange (#e8893b). NOT glossy, NOT plastic, NOT cartoon, NOT 3D render, no thick black outlines. DO NOT add any text, letters or numbers." };
+      UI_SLOTS.push(u); SLOTS.push(u); SLOT_BY_ID[u.id] = u; }
+  });
+
+  // Dư Âm: lá đã đốt đôi khi hiện về trên tay — miễn phí, nửa sức, tan biến cuối lượt
+  if (has("cdef")) { const _cd = cdef; cdef = function (c) { const r = _cd.apply(this, arguments); try { if (c && c._echo) { const fx = { ...r.fx, eth: 1, x: 1 };
+    for (const k of ["d", "b", "bl", "hp", "th", "pv"]) if (typeof fx[k] === "number" && fx[k] > 1) fx[k] = Math.ceil(fx[k] / 2); return { ...r, fx, cost: 0 }; } } catch (x) { } return r; }; }
+  if (has("renderCombat")) { const _rcE = renderCombat; renderCombat = function () { const r = _rcE.apply(this, arguments);
+    safe(() => { if (!C || !C.hand) return; const ec = new Set(C.hand.filter(c => c._echo).map(c => String(c.u))); if (!ec.size) return; q("#combat").querySelectorAll(".hand .card").forEach(el => { if (ec.has(String(el.dataset.u))) el.classList.add("cvecho"); }); }); return r; }; }
+  safe(() => { const st2 = document.createElement("style"); st2.textContent = `.hand .card.cvecho{filter:saturate(.35) brightness(1.1) hue-rotate(200deg);opacity:.85;box-shadow:0 0 14px rgba(170,150,255,.75)}.hand .card.cvecho::after{content:"${T("DƯ ÂM", "ECHO")}";position:absolute;left:50%;top:-8px;transform:translateX(-50%);padding:1px 7px;border-radius:8px;background:#2a2340;border:1px solid #a99ae0;color:#e2dbff;font:800 9px/14px sans-serif;letter-spacing:.08em;z-index:3}`; document.head.appendChild(st2); });
+
+  // ---------- KỸ NĂNG KÝ ỨC CỦA BẠN ĐỒNG HÀNH (ghi thêm vào mô tả khi chọn) ----------
+  safe(() => { if (typeof COMPS === "undefined") return; const add = {
+    sera: T("Ký ức: Nhớ lại ở lửa trại giảm thêm 1 Thanh Rỗng; sang màn mới giảm 1.", "Memory: Remembering at a bonfire removes 1 more Hollowing; each new act removes 1."),
+    brun: T("Ký ức: gọi tên thật miễn phí 1 lần mỗi hành trình.", "Memory: speak a true name for free once per journey."),
+    tsub: T("Ký ức: gọi tên Gwyndra không tốn ký ức và tính thêm 1 mảnh.", "Memory: speaking Gwyndra's name costs no memory and counts 1 extra fragment."),
+    elis: T("Ký ức: gọi tên Ornisa hoặc Seline không tốn ký ức và tính thêm 1 mảnh.", "Memory: speaking Ornisa's or Seline's name costs no memory and counts 1 extra fragment."),
+    lyra: T("Ký ức: gọi tên Dryad không tốn ký ức và tính thêm 1 mảnh.", "Memory: speaking the Dryad's name costs no memory and counts 1 extra fragment."),
+    mira: T("Ký ức: mỗi lần hiến hay đổi ký ức nhận 15 vàng (di vật: 40).", "Memory: each memory you offer or trade gives 15 gold (relic: 40)."),
+    morw: T("Ký ức: Dư Âm xuất hiện gấp đôi.", "Memory: Echoes appear twice as often."),
+    nyx: T("Ký ức: lần hiến đầu tiên mỗi màn không tăng Thanh Rỗng.", "Memory: your first offering each act does not raise Hollowing.") };
+    for (const [k, t] of Object.entries(add)) if (COMPS[k] && !String(COMPS[k].d).includes(t)) COMPS[k].d += " " + t; });
+
+  // ---------- CỐT TRUYỆN CỦA KẺ RỖNG (kiểu DS3: chỉ số đổi ít, thế giới đổi nhiều) ----------
+  const REST_L = {
+    2: [T("~Seraphine nắm tay ngươi lâu hơn thường lệ. «Tay ngươi… lạnh quá.»", "~Seraphine holds your hand longer than usual. “Your hands… they're so cold.”")],
+    4: [T("~Seraphine nghiêng đầu, lắng nghe hơi thở của ngươi.", "~Seraphine tilts her head, listening to your breathing."), T("Ngươi đang quên dần, phải không? Ta biết dáng vẻ ấy. Ta đã thấy nó nhiều lần rồi.", "You're forgetting, aren't you? I know that look. I have seen it many times.")],
+    6: [T("~Seraphine quay về phía ngươi, rồi khựng lại — như không chắc ai đang đứng đó.", "~Seraphine turns toward you, then hesitates — as if unsure who is standing there."), T("…Kẻ Tro Tàn? Là ngươi phải không? …Ngồi xuống đi. Ta vẫn giữ chỗ cho ngươi.", "…Ashen One? It's you, isn't it? …Sit. I've kept your place.")] };
+  const BOSS_H = {
+    gwyndra: [T("~Gwyndra hạ kiếm xuống nửa chừng, nheo mắt nhìn ngươi.", "~Gwyndra lowers her sword halfway, squinting at you."), T("…Ngươi cũng là một trong số chúng ta sao? Vậy sao còn muốn vào thành?", "…Are you one of us too? Then why do you still want to enter the city?")],
+    morrigan: [T("Một cái vỏ rỗng biết đi… Ngươi còn nhớ tên mình không? Không? Tốt. Ta khỏi phải ghi.", "A walking empty shell… Do you remember your name? No? Good. One less to write.")],
+    ornisa: [T("Con chiên lạc đã thành tro trước khi ta kịp ban phước… Thôi. Quỳ xuống. Kẻ Rỗng cũng cần được tha thứ.", "The lost lamb turned to ash before I could bless it… Very well. Kneel. Even a Hollow needs forgiveness.")],
+    seline: [T("Không còn lời cầu nguyện nào trong ngươi… Ngươi trống rỗng như bầu trời ta từng canh giữ.", "Not a single prayer left in you… You are as empty as the sky I once guarded.")],
+    nyx: [T("Ngươi đến rồi… và ngươi trống rỗng — như ta từng mong cho cả thế giới.", "You came… and you are empty — just as I once wished the whole world would be."), T("Ngồi xuống đi. Ngai này đủ rộng cho hai kẻ chẳng còn gì để mất.", "Sit. This throne is wide enough for two who have nothing left to lose.")] };
+  const END_H = { n: T("Kỷ Nguyên Rỗng", "Age of the Hollow"), lines: [
+    T("~Ngươi không bước vào lửa. Ngươi cũng không dập nó.", "~You do not step into the fire. Nor do you put it out."),
+    T("~Ngươi ngồi xuống ngai xương — một kẻ không còn tên, không còn ký ức, không còn gì để mất.", "~You sit upon the throne of bones — one with no name, no memories, nothing left to lose."),
+    T("~Ngọn lửa nghiêng mình trước ngươi như trước một vị vua. Tro ngừng rơi.", "~The flame bows before you as before a king. The ash stops falling."),
+    T("~Khắp Aldrenn, những Kẻ Rỗng ngẩng đầu. Lần đầu sau ba trăm năm, chúng có một người để theo.", "~All across Aldrenn, the Hollows raise their heads. For the first time in three hundred years, they have someone to follow."),
+    T("~Không ai phải cháy nữa. Cũng không ai còn nhớ vì sao từng phải cháy.", "~No one has to burn anymore. And no one remembers why they ever had to."),
+    T("~Ở Đống Lửa Cuối Cùng, Seraphine vẫn chờ một bước chân không bao giờ trở lại.", "~At the Last Bonfire, Seraphine still waits for footsteps that will never return.")] };
+  const END_K = { n: T("Bài Hát Ru Trở Về", "The Lullaby Returns"), lines: [
+    T("~Ngươi không thắp lửa bằng thân mình. Ngươi chìa tay về phía nàng, và ngân tiếp bài hát ru ấy.", "~You do not light the fire with your body. You hold out your hand to her, and keep humming that lullaby."),
+    T("~Nyx đứng dậy. Đôi cánh rách rơi xuống như tro. Bên dưới chỉ còn một người phụ nữ tóc tím, mắt vàng, đeo chiếc nhẫn cánh đêm.", "~Nyx rises. Her torn wings fall away like ash. Beneath them stands only a woman with violet hair and golden eyes, wearing a night-wing ring."),
+    T("Ta đã quên mất… giữ lửa không có nghĩa là phải chờ một mình.", "I had forgotten… keeping the flame never meant waiting alone."),
+    T("~Ở Đống Lửa Cuối Cùng, Seraphine ngẩng đầu khi nghe một tiếng bước chân lạ mà quen.", "~At the Last Bonfire, Seraphine lifts her head at footsteps both strange and familiar."),
+    T("~Lần đầu tiên trong mọi Kỷ Nguyên, có hai Người Giữ Lửa. Ngọn lửa chia đôi, nhỏ hơn — nhưng không còn đòi ai phải cháy.", "~For the first time in any Age, there are two Fire Keepers. The flame is shared, smaller — but it no longer demands that anyone burn."),
+    T("~Còn ngươi, Kẻ Tro Tàn, ngồi xuống giữa hai nàng. Lần này, ngươi ở lại.", "~And you, Ashen One, sit down between them. This time, you stay.")] };
+  safe(() => { if (typeof ENDINGS !== "undefined") { if (!ENDINGS.end_hollow) ENDINGS.end_hollow = END_H; if (!ENDINGS.end_keeper) ENDINGS.end_keeper = END_K; } });
+  safe(() => { if (typeof SLOTS === "undefined" || SLOT_BY_ID.end_keeper) return; const g = (SLOT_BY_ID.end_nyx && SLOT_BY_ID.end_nyx.g) || "Kết thúc";
+    const Q = typeof W2_Q !== "undefined" ? W2_Q : "masterpiece, best quality, amazing quality, very aesthetic, absurdres, newest";
+    const STY = typeof W2_STY !== "undefined" ? W2_STY : "anime coloring, dark fantasy, gothic, dramatic lighting, cinematic lighting";
+    const sl = { id: "end_keeper", g, n: T("Kết thúc: Bài Hát Ru Trở Về", "Ending: The Lullaby Returns"), neg: ((SLOT_BY_ID.end_nyx && SLOT_BY_ID.end_nyx.neg) || "") + ", horns, wings, demon, crown, 1boy, male focus", rec: 1, opt: true, nsfw: false, big: true, land: 0,
+      note: T("Ảnh thường — dùng nguyên prompt. Khung DỌC.", "Safe image — use the prompt as is. PORTRAIT."),
+      desc: T("Kết thúc ẩn khi Giải thoát Nyx: Nyx trở lại dáng Người Giữ Lửa (tóc tím, mắt vàng, nhẫn cánh đêm, không sừng không cánh) ngồi bên Seraphine (tóc xám, bịt mắt) cạnh Đống Lửa Cuối Cùng, góc nhìn người chơi.", "Hidden ending when Nyx is Liberated: Nyx back in her Fire Keeper form (violet hair, golden eyes, night-wing ring, no horns or wings) sitting beside Seraphine (grey hair, blindfold) at the Last Bonfire, from the player's view.") };
+    sl.pos = safe(() => typeof w2post === "function" ? w2post([Q, "2girls, mature female, (purple hair:1.1), long hair, (yellow eyes:1.1), silver ring with night wings, simple dark robe, gentle smile, tears, AND grey hair, long hair, pale skin, blindfold, grey robe, hood, smile, sitting side by side, by bonfire, warm firelight, (pov:1.1), ruined shrine at night, embers floating, holding hands", STY.replace("dramatic lighting", "warm lighting")].join(", "), sl) : "") || "";
+    SLOTS.push(sl); SLOT_BY_ID.end_keeper = sl; });
+  safe(() => { if (typeof SLOTS === "undefined" || SLOT_BY_ID.end_hollow) return; const g = (SLOT_BY_ID.end_dark && SLOT_BY_ID.end_dark.g) || "Kết thúc";
+    const Q = typeof W2_Q !== "undefined" ? W2_Q : "masterpiece, best quality, amazing quality, very aesthetic, absurdres, newest";
+    const STY = typeof W2_STY !== "undefined" ? W2_STY : "anime coloring, dark fantasy, gothic, dramatic lighting, cinematic lighting";
+    const sl = { id: "end_hollow", g, n: T("Kết thúc: Kỷ Nguyên Rỗng", "Ending: Age of the Hollow"), neg: ((SLOT_BY_ID.end_dark && SLOT_BY_ID.end_dark.neg) || "") + ", face, visible face, eyes, smile", rec: 1, opt: true, nsfw: false, big: true, land: 0,
+      note: T("Ảnh an toàn — dùng nguyên prompt. Khung DỌC.", "Safe image — use the prompt as is. PORTRAIT."),
+      desc: T("Kết thúc ẩn khi hạ Nyx lúc đang Hoá Rỗng: Kẻ Tro Tàn trùm mũ (không lộ mặt) ngồi trên ngai xương, vương miện tro, hàng nghìn Kẻ Rỗng quỳ phía dưới, ngọn lửa cúi mình.", "Hidden ending when you defeat Nyx while Hollow: the hooded Ashen One (face never shown) on the throne of bones, a crown of ash, thousands of Hollows kneeling below, the flame bowing.") };
+    sl.pos = safe(() => typeof w2post === "function" ? w2post([Q, "1other, solo, hooded, (faceless:1.2), (face in shadow:1.25), ragged ash grey hooded cloak, sitting on throne of bones, (crown of ash:1.1), grey hands on armrests, (crowd of kneeling hollow soldiers:1.15), dim bonfire bending towards throne, ash suspended in air, desaturated, from below, wide shot", STY].join(", "), sl) : "") || "";
+    SLOTS.push(sl); SLOT_BY_ID.end_hollow = sl; });
+  if (has("vn")) { const _vnS = vn; vn = async function (o) {
+    try {
+      if (o && RR() && !R.practice) {
+        const h = hol();
+        // lửa trại: Seraphine nhận ra
+        if (o.slot === "bg_rest" && o.choices && h >= 2) { const k = h >= 6 ? 6 : h >= 4 ? 4 : 2; o = Object.assign({}, o, { lines: [o.lines[0], ...REST_L[k], ...o.lines.slice(1)] }); }
+        // lời boss trước trận
+        const m = typeof o.slot === "string" && /^en_([a-z]+)$/.exec(o.slot);
+        if (m && h >= 4 && BOSS_H[m[1]] && typeof BOSS_TALK !== "undefined" && o.lines === BOSS_TALK[m[1]] && !o.choices) o = Object.assign({}, o, { lines: BOSS_H[m[1]] });
+        // ngai của Nyx: kết thúc ẩn
+        if (o.slot === "en_nyx" && o.choices && o.choices.length === 4 && typeof C !== "undefined") {
+          const ok = h >= MAXH, okK = !!R._nyxFreed;
+          const o2 = Object.assign({}, o, { lines: o.lines.map((l, i) => i === o.lines.length - 1 ? l.replace(/\)\s*$/, T(" · Kỷ Nguyên Rỗng cần Hoá Rỗng · Bài Hát Ru cần Giải thoát Nyx)", " · Age of the Hollow requires being Hollow · The Lullaby requires Liberating Nyx)")) : l),
+            choices: o.choices.concat([{ t: T("Ngồi lên ngai — không nhớ, không cháy (Kẻ Rỗng)", "Take the throne — no memory, no fire (Hollow)"), dis: !ok }, { t: T("Ngân bài hát ru — gọi nàng về bên lửa ♥", "Hum the lullaby — call her home to the fire ♥"), dis: !okK, hot: 1 }]) });
+          const r = await _vnS.call(this, o2);
+          if (r !== 4 && r !== 5) return r;
+          const E = r === 4 ? END_H : END_K, key = r === 4 ? "end_hollow" : "end_keeper";
+          await _vnS.call(this, { slot: key, fb: r === 4 ? "end_dark" : "end_nyx", title: E.n, lines: E.lines });
+          M.gal[key] = 1; M.ends[key] = 1; M.wins++; M.ng++; safe(save);
+          await _vnS.call(this, { slot: "bg_title", lines: [T(`~KẾT THÚC: ${E.n}. Vòng lặp mới bắt đầu (NG+${M.ng}).`, `~ENDING: ${E.n}. A new cycle begins (NG+${M.ng}).`)] });
+          await runEnd(true);
+          return new Promise(() => { });   // không quay lại finalBoss
+        }
+      }
+    } catch (x) { }
+    return _vnS.call(this, o); }; }
+  // cho bot mô phỏng / thử nghiệm
+  window.CVMEM = { burnCard, burnRelic, left, hol, cardDmg, relStr, openPanel, forget, burnFx, afterBurn: k => afterBurn(k), vignette: () => vignette(), MAXH };
+  setTimeout(() => safe(vignette), 500);
+})();
+</script><script id="cv541">// ===================== 5.41 — TÊN THẬT & GIẢI THOÁT =====================
+// Mỗi boss/tinh anh từng là một người. Gom 3 Mảnh Ký Ức về nàng rồi GỌI TÊN giữa trận (phải hiến 1 ký ức):
+// 1 mảnh: do dự 1 lượt · 2: + mất hết Sức Mạnh · 3: + mất 25% máu, không bước sang giai đoạn 2, mở lựa chọn GIẢI THOÁT.
+// Mảnh lấy từ: Sự kiện "?", hạ tinh anh (mảnh của boss màn đó), Tháp Quạ (đổi ký ức), và đọc truyện. Giải thoát → Ký Vật riêng + Sổ Tên.
+(function () {
+  if (window.__cv541) return; window.__cv541 = 1;
+  const VI = window.CV_LANG === "vi"; const T = (v, e) => VI ? v : e; const L2 = a => VI ? a[0] : a[1];
+  const q = s => document.querySelector(s);
+  const safe = f => { try { return f(); } catch (e) { } };
+  const has = n => typeof window[n] === "function";
+  const RR = () => (typeof R !== "undefined" && R) ? R : null;
+  const MM = () => (typeof M !== "undefined" && M) ? M : null;
+  const inFight = () => typeof C !== "undefined" && C && C.en && C.en.some(e => e.hp > 0) && q("#combat.on");
+  const MEM = () => window.CVMEM;
+
+  // ---------- dữ liệu (khớp Kinh Thư truyện; tên nữ hoàng và tên thật của Nyx không bao giờ viết ra) ----------
+  const N = {
+    gwyndra: { nm: "Gwyndra", f: [["«Chào buổi sáng, Gwyndra.» — nữ hoàng nói mỗi sáng khi đi qua cổng bắc.", "“Good morning, Gwyndra.” — the queen said it every morning as she passed the north gate."], ["Ngọn nến bà lão để lại năm thứ 25. Đêm nào nàng cũng thắp lại.", "The candle an old woman left in year 25. She relights it every night."], ["Giọt lệ đầu tiên bên mộ Kaede — và trong một khoảnh khắc, nàng nhớ ra tên mình.", "The first tear by Kaede's grave — and for a moment, she remembered her own name."]],
+      free: [["~Ngươi gọi: «Gwyndra.» Thanh kiếm lửa khựng lại giữa không trung.", "~You say: “Gwyndra.” The flaming sword stops in mid-air."], ["…Đã lâu lắm rồi không ai gọi ta như thế.", "…It has been so long since anyone called me that."], ["~Nàng cắm kiếm xuống đất. Ngọn lửa trên lưỡi kiếm dịu lại như ánh nến.", "~She plants the sword in the ground. The fire on the blade softens to candlelight."], ["Nếu ngươi gặp nữ hoàng… nói với bà ấy rằng hôm nay không ai vào cả.", "If you see the queen… tell her no one came in today."]],
+      kv: [["Ngọn Nến Cổng Bắc", "North Gate Candle"], ["Đầu mỗi trận nhận 12 Giáp.", "Gain 12 Block at the start of each fight."]] },
+    morrigan: { nm: "Morrigan", f: [["Cây bút của thư lại hoàng gia, mực đã khô từ ba trăm năm.", "The royal scribe's pen, its ink dry for three hundred years."], ["Lệnh của nữ hoàng: «Ghi tên mọi linh hồn, để không ai bị lãng quên.»", "The queen's order: “Record every soul's name, so no one is forgotten.”"], ["Trang cuối cuốn sổ tên: vẫn còn một dòng để trống.", "The last page of the ledger: one line still left blank."]],
+      free: [["~Ngươi không gọi «phù thủy». Ngươi gọi: «thư lại Morrigan».", "~You don't say “witch”. You say: “Scribe Morrigan.”"], ["~Đàn quạ đồng loạt im bặt, rồi bay đi, mang trả mọi cái tên đã đánh cắp.", "~The crows fall silent all at once, then fly away to return every name they stole."], ["Ta đã ghi tên tất cả… trừ chính ta. Cảm ơn ngươi đã ghi hộ.", "I wrote down everyone's name… except my own. Thank you for writing it for me."], ["~Nàng đưa ngươi cây bút cũ. Mực chợt ướt trở lại.", "~She hands you the old pen. The ink is suddenly wet again."]],
+      kv: [["Bút Thư Lại", "Scribe's Pen"], ["Đầu mỗi trận rút thêm 2 lá.", "Draw 2 extra cards at the start of each fight."]] },
+    ornisa: { nm: "Ornisa", f: [["Thánh ca thứ bảy: «Con không cần được nghe thấy, chỉ cần Người được ấm.»", "The Seventh Hymn: “I need not be heard, only that You be warm.”"], ["Cánh cửa hầm mộ nàng ra lệnh niêm phong — tiếng khóc dưới đó vẫn gọi tên nàng.", "The catacomb doors she ordered sealed — the wailing below still calls her name."], ["Lời thú tội cuối cùng, chưa từng nói với ai ngoài Seline.", "Her final confession, never spoken to anyone but Seline."]],
+      free: [["~Ngươi gọi: «Ornisa.» Không phải «Đức Giám Mục». Chỉ Ornisa.", "~You say: “Ornisa.” Not “Your Grace”. Just Ornisa."], ["Lâu rồi… không ai gọi ta bằng cái tên của cô gái từng biết cầu nguyện.", "It has been so long… since anyone used the name of the girl who knew how to pray."], ["Ta đã sai. Ta biết từ lâu. Ta chỉ… sợ phải nói ra.", "I was wrong. I have known for a long time. I was only… afraid to say it."], ["~Ánh sáng thối rữa trên quyền trượng tắt dần, để lại một ngọn nến nhỏ, ấm.", "~The rotten light on her crozier fades, leaving one small, warm candle."]],
+      kv: [["Thánh Ca Thứ Bảy", "The Seventh Hymn"], ["Đầu mỗi trận hồi 5 máu.", "Heal 5 HP at the start of each fight."]] },
+    seline: { nm: "Seline", f: [["Chiếc lông trắng cuối cùng, giấu dưới lớp cánh đen.", "The last white feather, hidden beneath the black."], ["Lời cầu nguyện cuối cùng nàng nghe được — của Ornisa.", "The last prayer she ever heard — Ornisa's."], ["Tên nàng khắc ở chân tượng thánh, đã bị đục mờ.", "Her name carved at the foot of a saint's statue, chiselled away."]],
+      free: [["~Ngươi đọc cái tên đã bị đục khỏi chân tượng: «Seline».", "~You read the name chiselled from the statue: “Seline.”"], ["Vẫn còn có người… cầu nguyện bằng tên ta sao?", "Someone still… prays using my name?"], ["~Mép đôi cánh đen chuyển dần sang trắng. Xiềng xích rơi xuống sàn đá.", "~The edges of her black wings turn white. The chains fall to the stone floor."], ["Vậy thì ta sẽ canh giữ lời cầu nguyện của ngươi. Chỉ của ngươi.", "Then I will guard your prayers. Only yours."]],
+      kv: [["Lông Vũ Trắng", "White Feather"], ["Đầu mỗi trận +2 Sức Mạnh.", "+2 Strength at the start of each fight."]] },
+    nyx: { nm: null, f: [["Chiếc nhẫn bạc hình đôi cánh đêm, tìm thấy nguyên vẹn trong tro.", "A silver night-wing ring, found whole in the ashes."], ["Chú chim gỗ không bay được, khắc tặng bởi một người không trở về.", "A wooden bird that cannot fly, carved by someone who never returned."], ["Bài hát ru «đến cùng ngọn lửa» — nàng đã thôi hát từ năm thứ ba trăm.", "The lullaby “that comes with the flame” — she stopped singing it in year three hundred."]],
+      free: [["~Ngươi không nói ra cái tên. Ngươi chỉ khẽ ngân bài hát ru ấy.", "~You don't speak the name. You only hum that lullaby, softly."], ["…Ai dạy ngươi bài đó?", "…Who taught you that song?"], ["~Vương miện trượt khỏi tay nàng. Trong đôi mắt vàng, Vực Thẳm lùi lại một bước.", "~The crown slips from her hands. In her golden eyes, the Abyss takes one step back."], ["Ta từng giữ lửa. Ta từng chờ một người. …Lần này, đừng cháy nhé.", "I once kept the flame. I once waited for someone. …This time, don't burn."]],
+      kv: [["Nhẫn Cánh Đêm", "Night-wing Ring"], ["Đầu mỗi trận +2 năng lượng.", "+2 Energy at the start of each fight."]] },
+    arachne: { nm: "Arachne", f: [["Sợi tơ đầu tiên nàng dệt — từ ký ức của chính mình.", "The first thread she ever spun — from her own memory."], ["Những cuộc trò chuyện một mình trong hành lang đổ nát.", "Conversations with no one, in the collapsed halls."], ["Một cái tên nàng tự đặt, vì chưa từng có ai hỏi.", "A name she gave herself, because no one ever asked."]],
+      free: [["~Ngươi gọi tên nàng, rồi hỏi nàng có khoẻ không.", "~You call her by name, then ask how she is."], ["…Ngươi hỏi ta? Thật sao?", "…You're asking me? Really?"], ["~Những sợi tơ phát sáng, buông ra từng ký ức bị giam giữ.", "~The threads begin to glow, letting go of every memory they held."], ["Ở lại nói chuyện thêm một lúc… được không?", "Stay and talk a little longer… will you?"]],
+      kv: [["Tơ Ký Ức", "Memory Silk"], ["Đầu mỗi trận gây 2 Suy Yếu lên mọi kẻ địch.", "Apply 2 Weak to all enemies at the start of each fight."]] },
+    dryad: { nm: null, nmx: [["Dryad Vườn Ngự", "the Royal Garden's Dryad"]], f: [["Khu vườn hoàng gia, nơi nữ hoàng từng dạo mỗi chiều.", "The royal garden, where the queen walked every afternoon."], ["Bông hoa cuối cùng nở trước ngày Màn Tro che mặt trời.", "The last flower that bloomed before the Ash Veil hid the sun."], ["Rễ cây vẫn chạm tới ngọn lửa — vì thế nàng chưa chết hẳn.", "Her roots still touch the flame — that is why she has not fully died."]],
+      free: [["~Ngươi gọi tên nàng như gọi tên một mùa xuân.", "~You call her name the way one calls a spring."], ["~Trên mái tóc khô héo, một nụ hoa nhỏ nhú lên.", "~In her withered hair, a tiny bud appears."], ["Ta còn nhớ… mặt trời. Nó ấm như thế này sao?", "I still remember… the sun. Was it this warm?"], ["Mang theo hạt giống này. Một ngày nào đó, hãy gieo nó nơi có nắng.", "Take this seed. One day, plant it where there is sunlight."]],
+      kv: [["Hạt Giống Vườn Ngự", "Royal Garden Seed"], ["Sau mỗi trận thắng hồi 6 máu.", "Heal 6 HP after each won fight."]] },
+    lamia: { nm: null, nmx: [["tiểu thư Huyết Tộc", "the Blood Clan's daughter"]], f: [["Gia huy Huyết Tộc, một dòng dõi quý tộc Aldrenn.", "The Blood Clan crest, a noble line of Aldrenn."], ["Ngày gia tộc nàng nói «Không» với hiến tế — và bị Giáo hội nguyền.", "The day her house said “No” to the sacrifice — and the Church cursed them."], ["Một cái ôm thật sự. Nàng đã quên cảm giác đó.", "A true embrace. She has forgotten how it feels."]],
+      free: [["~Ngươi gọi nàng bằng tên gia tộc, không phải «con rắn».", "~You call her by her family's name, not “serpent”."], ["Ba trăm năm… mới có người nhớ chúng ta từng là ai.", "Three hundred years… before someone remembered who we were."], ["~Vòng đuôi nới lỏng. Lần này, nàng chỉ khẽ tựa vào vai ngươi.", "~Her coils loosen. This time, she only leans gently on your shoulder."], ["Gia tộc ta đã từ chối đốt người khác. Ngươi cũng sẽ như vậy chứ?", "My family refused to burn others. Will you do the same?"]],
+      kv: [["Huy Hiệu Huyết Tộc", "Blood Clan Crest"], ["Đầu mỗi trận gây 3 Chảy Máu lên mọi kẻ địch.", "Apply 3 Bleed to all enemies at the start of each fight."]] },
+    dullahan: { nm: null, nmx: [["Đội trưởng Cận Vệ", "Captain of the Guard"]], f: [["Lời thề cuối: «Không bao giờ nhìn lại.»", "Her final oath: “Never look back.”"], ["Đôi mắt hiến cho lửa ma xanh ngay trong Đêm Tro Tàn.", "Eyes given to the blue ghost-flame on the Night of Ash."], ["Tiếng chân một cô lính trẻ bỏ chạy — và nàng cố ý quay ngựa đi.", "The footsteps of a young soldier fleeing — and she deliberately turned her horse away."]],
+      free: [["~Ngươi gọi nàng bằng chức danh của một đội trưởng, không phải một bóng ma.", "~You address her as a captain, not a ghost."], ["~Cái đầu trong vòng tay nàng khẽ mở mắt, lần đầu sau ba trăm năm.", "~The head in her arms opens its eyes, for the first time in three hundred years."], ["…Vậy là con bé vẫn sống. Ta đã làm đúng.", "…So the girl is still alive. I did the right thing."], ["Đi đi. Và lần này, ngươi được phép nhìn lại.", "Go. And this time, you are allowed to look back."]],
+      kv: [["Lửa Ma Xanh", "Blue Ghost-flame"], ["Đầu mỗi trận gây 2 Phơi Yếu lên mọi kẻ địch.", "Apply 2 Vulnerable to all enemies at the start of each fight."]] },
+    succubus: { nm: null, nmx: [["Lời Cầu Không Ai Đáp", "the Unanswered Prayer"]], f: [["Một lời cầu nguyện không ai đáp, vang mãi dưới đáy Vực.", "A prayer no one answered, echoing at the bottom of the Abyss."], ["Nàng nhớ mặt từng người đã cầu nguyện.", "She remembers the face of everyone who prayed."], ["Không một ai trong số họ nhớ tới nàng.", "Not one of them remembers her."]],
+      free: [["~Ngươi gọi tên nàng. Chỉ vậy thôi.", "~You call her by name. Nothing more."], ["…Ngươi nhớ ta? Ngươi thật sự nhớ ta?", "…You remember me? You truly remember me?"], ["~Đôi cánh khép lại. Nàng quỳ xuống, và lần đầu tiên, chính nàng cầu nguyện.", "~Her wings fold. She kneels, and for the first time, she is the one who prays."], ["Vậy thì lời cầu nguyện của ta… là cho ngươi.", "Then my prayer… is for you."]],
+      kv: [["Lời Cầu Được Đáp", "Answered Prayer"], ["Đầu mỗi lượt nhận 3 Giáp.", "Gain 3 Block at the start of each turn."]] },
+    vampire: { nm: "Carmilla", f: [["Ly rượu đầu tiên — máu của cả một thái ấp.", "The first glass — the blood of an entire fief."], ["Người duy nhất ở Aldrenn chưa từng hoá Rỗng.", "The only soul in Aldrenn who never went Hollow."], ["Ô cửa sổ phía đông nàng chưa bao giờ dám mở.", "The eastern window she never dared to open."]],
+      free: [["~Ngươi gọi: «Carmilla» — như gọi một con người, không phải một lời nguyền.", "~You say: “Carmilla” — as one calls a person, not a curse."], ["~Nàng bước tới ô cửa phía đông và mở toang nó ra.", "~She walks to the eastern window and throws it open."], ["Nắng… không đốt ta. Hoá ra ta chỉ sợ nó mà thôi.", "The sunlight… doesn't burn me. I was only ever afraid of it."], ["~Nàng mỉm cười — lần đầu tiên không để lộ răng nanh.", "~She smiles — for the first time without showing her fangs."]],
+      kv: [["Ô Cửa Phía Đông", "The Eastern Window"], ["Sau mỗi trận thắng +1 máu tối đa.", "+1 Max HP after each won fight."]] },
+  };
+  const COMIC_FR = { c02: "dullahan", c03: "morrigan", c04: "gwyndra", c05: "nyx" };
+  const shortN = id => (ENEMIES[id] ? ENEMIES[id].n.split(" — ")[0] : id);
+  const nameOf = id => { const d = N[id]; return d.nm ? d.nm : d.nmx ? L2(d.nmx[0]) : "——"; };
+  const frags = id => (RR() && R.names && R.names[id]) || 0;
+  const addFrag = (id, why) => { if (!RR() || !N[id]) return false; R.names = R.names || {}; const n = frags(id); if (n >= 3) return false; R.names[id] = n + 1; safe(save); fragPop(id, n, why); return true; };
+
+  // ---------- Ký Vật (di vật riêng khi giải thoát) ----------
+  for (const [id, d] of Object.entries(N)) if (!RELICS["kv_" + id]) RELICS["kv_" + id] = { n: L2(d.kv[0]), d: L2(d.kv[1]), tier: "kv" };
+
+  // ---------- giao diện ----------
+  const st = document.createElement("style"); st.textContent = `
+.cvnm{position:absolute;right:6px;bottom:6px;z-index:5;display:flex;align-items:center;gap:4px;padding:4px 8px 4px 6px;border-radius:12px;border:1px solid #c9a46a;background:rgba(20,12,8,.86);color:#f3d9b0;font:700 11.5px/1 sans-serif;box-shadow:0 0 10px rgba(255,190,110,.35)}
+.cvnm.full{border-color:#ffe08a;box-shadow:0 0 14px rgba(255,220,140,.8);animation:cvnmP 1.8s ease-in-out infinite}.cvnm.used{opacity:.45;box-shadow:none;animation:none}
+@keyframes cvnmP{50%{box-shadow:0 0 22px rgba(255,220,140,1)}}
+.cvfr{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:95;width:min(340px,90vw);padding:12px 14px;border-radius:14px;border:1px solid #c9a46a;background:linear-gradient(#24170f,#140c08);box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 18px rgba(255,180,90,.25);color:#eadbc6;pointer-events:none}
+.cvfr b{display:block;color:#ffd9a8;font-size:13.5px;margin-bottom:4px}.cvfr i{display:block;font-size:13px;line-height:1.4;color:#d9c8b2}.cvfr .pp{float:right;color:#c9a46a;font-weight:800}
+#cvnmS{position:absolute;inset:0;z-index:60;background:rgba(6,4,3,.74);display:flex;flex-direction:column;justify-content:flex-end}
+#cvnmS .sh{background:linear-gradient(#1d1512,#120c0a);border-top:1px solid #c9a46a;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + var(--sab,0px));box-shadow:0 -10px 40px rgba(0,0,0,.7)}
+#cvnmS h3{margin:0;text-align:center;font:700 20px var(--fh,serif);color:#ffe2b0}#cvnmS .who{text-align:center;color:#b9a68c;font-size:12.5px;margin:2px 0 10px}
+#cvnmS .fr{padding:8px 10px;border-radius:10px;background:#1a1311;border:1px solid #3e3024;margin-bottom:6px;font-size:13px;line-height:1.4;color:#e8d8c2}#cvnmS .fr.no{color:#6f6254;font-style:italic}
+#cvnmS .ef{margin:10px 2px;font-size:13px;line-height:1.5;color:#d6c4ab}#cvnmS .ef b{color:#ffcf8a}
+#cvnmS .ft{display:flex;gap:8px}#cvnmS .ft button{flex:1;padding:12px;border-radius:12px;font-weight:800;font-size:14.5px;border:1px solid #6b5236;background:#241a15;color:#d9c3a3}
+#cvnmS .ft .go{background:linear-gradient(#d9a24a,#7a4a12);color:#fff6e0;border-color:#ffd58a}#cvnmS .ft .go:disabled{opacity:.4}
+.cvcall{position:fixed;left:0;right:0;top:34%;z-index:72;text-align:center;pointer-events:none;font:italic 700 clamp(30px,10vw,52px) var(--fh,serif);color:#fff3da;text-shadow:0 0 18px rgba(255,200,120,.9),0 4px 10px #000}
+.cvcall small{display:block;font:italic 500 14px var(--fh,serif);color:#e9d4b4;margin-top:8px;text-shadow:0 2px 6px #000}
+`; document.head.appendChild(st);
+
+  function fragPop(id, n, why) {
+    const d = N[id]; const el = document.createElement("div"); el.className = "cvfr";
+    el.innerHTML = `<span class="pp">${n + 1}/3</span><b>🕯 ${T("Mảnh ký ức", "Memory fragment")} — ${esc(shortN(id))}</b><i>${esc(L2(d.f[n]))}</i>${why ? `<i style="margin-top:6px;color:#9c8a74;font-size:11.5px">${esc(why)}</i>` : ""}`;
+    document.body.appendChild(el); safe(() => AU.play("twinkle", 1));
+    el.animate([{ opacity: 0, transform: "translate(-50%,-14px)" }, { opacity: 1, transform: "translate(-50%,0)" }], { duration: 300, fill: "forwards" });
+    setTimeout(() => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, fill: "forwards" }).onfinish = () => el.remove(), 4200);
+  }
+
+  // chip "🕯 n/3" trên thẻ kẻ địch
+  function chips() {
+    if (!inFight()) return;
+    for (const e of C.en) {
+      const el = safe(() => enEl(e)); if (!el) continue; const ef = el.querySelector(".ef"); if (!ef) continue;
+      let c = ef.querySelector(".cvnm"); const n = N[e.id] ? frags(e.id) : 0;
+      if (!n || e.hp <= 0) { if (c) c.remove(); continue; }
+      if (!c) { c = document.createElement("button"); c.className = "cvnm"; c.onclick = ev => { ev.stopPropagation(); sheet(e); }; ef.appendChild(c); }
+      c.textContent = "🕯 " + n + "/3"; c.classList.toggle("full", n >= 3 && !e._called); c.classList.toggle("used", !!e._called);
+    }
+  }
+  const cp = k => safe(() => typeof comp === "function" && comp(k));
+  const ALLY = { tsub: ["gwyndra"], elis: ["ornisa", "seline"], lyra: ["dryad"] };
+  const allyFor = e => Object.keys(ALLY).find(k => cp(k) && ALLY[k].includes(e.id));
+  const brunFree = () => RR() && cp("brun") && !R._brunCall;
+  const freeFor = e => allyFor(e) || (brunFree() ? "brun" : "");
+  function canCall(e) {
+    if (e._called) return T("Ngươi đã gọi tên nàng trong trận này.", "You already spoke her name this fight.");
+    if (freeFor(e)) return "";
+    if (MEM() && MEM().hol() >= MEM().MAXH) return T("Kẻ Rỗng không còn nhớ cách gọi tên ai.", "A Hollow no longer remembers how to speak names.");
+    if (MEM() && MEM().left() <= 0) return T("Trận này ngươi đã hiến đủ ký ức.", "You have offered enough memories this fight.");
+    return "";
+  }
+  const effTxt = n => [
+    T("<b>1 mảnh:</b> nàng do dự — bỏ lượt hành động kế tiếp.", "<b>1 fragment:</b> she hesitates — skips her next action."),
+    T("<b>2 mảnh:</b> + mất toàn bộ Sức Mạnh.", "<b>2 fragments:</b> + loses all Strength."),
+    T("<b>3 mảnh:</b> + mất 25% máu, không bước sang giai đoạn 2, và khi hạ nàng có thể <b>Giải thoát</b>.", "<b>3 fragments:</b> + loses 25% HP, never enters phase 2, and when defeated she can be <b>Liberated</b>.")
+  ].map((t, i) => `<div style="opacity:${i < n ? 1 : .4}">${t}</div>`).join("");
+  function sheet(e) {
+    if (!inFight() || (C && C.busy)) return;
+    const n = frags(e.id), d = N[e.id]; const why = canCall(e); const free = freeFor(e); const HN = k => (typeof HEROES !== "undefined" && HEROES[k] ? HEROES[k].n : k);
+    const S = document.createElement("div"); S.id = "cvnmS";
+    S.innerHTML = `<div class="sh"><h3>${esc(nameOf(e.id))}</h3><div class="who">${esc(e.d.n)}${d.nm ? "" : T(" · tên thật chưa ai nói ra", " · her true name has never been spoken")}</div>
+      ${d.f.map((t, i) => i < n ? `<div class="fr">🕯 ${esc(L2(t))}</div>` : `<div class="fr no">??? — ${T("mảnh ký ức chưa tìm thấy", "fragment not yet found")}</div>`).join("")}
+      <div class="ef">${effTxt(Math.min(3, n + (allyFor(e) ? 1 : 0)))}</div>
+      ${why ? `<div class="ef" style="color:#ff9a7a">${why}</div>` : free ? `<div class="ef" style="color:#ffd58a">${(free === "brun" ? T("Brunhild sẽ gọi tên thay ngươi — không cần hiến ký ức (1 lần mỗi hành trình).", "Brunhild will speak the name for you — no memory needed (once per journey).") : T(`${HN(free)} biết nàng — gọi tên không tốn ký ức, và tính thêm 1 mảnh.`, `${HN(free)} knows her — no memory needed, and it counts 1 extra fragment.`))}</div>` : `<div class="ef" style="color:#c9b49a">${T("Gọi tên phải trả bằng một ký ức của chính ngươi (tính là một lần hiến, Thanh Rỗng +1).", "Speaking her name costs one of your own memories (counts as an offering, Hollowing +1).")}</div>`}
+      <div class="ft"><button class="no">${T("Thôi", "Cancel")}</button><button class="go" ${why ? "disabled" : ""}>🕯 ${T("Gọi tên", "Speak her name")}</button></div></div>`;
+    q("#combat").appendChild(S);
+    S.onclick = ev => { if (ev.target === S) S.remove(); };
+    S.querySelector(".no").onclick = () => S.remove();
+    S.querySelector(".go").onclick = () => {
+      S.remove();
+      if (free) { if (free === "brun") R._brunCall = 1; doCall(e); return; }
+      MEM().openPanel({ title: "🕯 " + T("Trả giá để gọi tên", "Pay to speak the name"), sub: T("Chọn một ký ức của ngươi để đổi lấy cái tên của nàng. Thứ này sẽ mất vĩnh viễn.", "Choose one of your memories to trade for her name. It will be gone forever."),
+        go: T("🕯 Hiến & gọi tên", "🕯 Offer & speak"), effCard: () => T("đổi lấy cái tên", "traded for the name"), effRel: () => T("đổi lấy cái tên", "traded for the name"),
+        onPick: async (t, item) => { C.busy = true; try { MEM().forget(t, item); safe(renderCombat); await MEM().burnFx(t === "card" ? cardHTML(item) : `<div class="rl">${esc(RELICS[item].n)}</div>`, t === "card" ? CARDS[item.id].n : RELICS[item].n); await MEM().afterBurn(t === "card" ? "card" : "rel"); await new Promise(r => setTimeout(r, 700)); } finally { C.busy = false; } await doCall(e); } });
+    };
+  }
+  async function doCall(e) {
+    if (!inFight() || e.hp <= 0) return;
+    const n = Math.min(3, frags(e.id) + (allyFor(e) ? 1 : 0)); e._called = 1; C.busy = true;
+    try {
+      const w = document.createElement("div"); w.className = "cvcall"; const d = N[e.id];
+      w.innerHTML = `«${esc(d.nm || (d.nmx ? L2(d.nmx[0]) : "……"))}»<small>${esc(L2(d.f[Math.max(0, n - 1)]))}</small>`; document.body.appendChild(w);
+      safe(() => { AU.play("bellToll", 1); AU.play("twinkle", 1); haptic(30); });
+      w.animate([{ opacity: 0, transform: "scale(.9)", filter: "blur(6px)" }, { opacity: 1, transform: "scale(1)", filter: "blur(0)", offset: .2 }, { opacity: 1, offset: .75 }, { opacity: 0 }], { duration: 2300, fill: "forwards" }).onfinish = () => w.remove();
+      const ef = safe(() => enEl(e).querySelector(".ef"));
+      safe(() => { if (ef) { const r = ef.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; if (typeof vxRing === "function") vxRing(x, y, r.width, "255,220,150", .6); if (typeof vxRays === "function") vxRays(x, y, "255,225,160", .7); ef.animate([{ filter: "brightness(1)" }, { filter: "brightness(2) sepia(.5)" }, { filter: "brightness(1)" }], { duration: 900 }); } });
+      await new Promise(r => setTimeout(r, 1300 * Math.max(.2, (typeof SLEEP_MUL !== "undefined" ? SLEEP_MUL : 1) || 0.01)));
+      e.intent = { n: T("Do dự — cái tên ấy…", "Hesitates — that name…"), hes: 1 };
+      let msg = [T("Do dự", "Hesitates")];
+      if (n >= 2 && e.st.s) { e.st.s = 0; msg.push(T("mất Sức Mạnh", "loses Strength")); }
+      if (n >= 3) { e.enr = 1; e._freed = 1; const cut = Math.round(e.max * .25); e.hp = Math.max(1, e.hp - cut); msg.push("-" + cut + T(" máu", " HP")); }
+      safe(() => floatAt(ef, msg.join(" · "), "buff"));
+      safe(renderCombat);
+    } finally { C.busy = false; }
+  }
+  if (has("renderCombat")) { const _rc = renderCombat; renderCombat = function () { const r = _rc.apply(this, arguments); safe(chips); return r; }; }
+  // kẻ địch "do dự": ý định rỗng → không làm gì (engine bỏ qua move không có trường nào). Hiện chữ rõ ràng trên ý định.
+  if (has("renderCombat")) { const _rc2 = renderCombat; renderCombat = function () { const r = _rc2.apply(this, arguments);
+    safe(() => { for (const e of C.en) if (e.intent && e.intent.hes && e.hp > 0) { const b = enEl(e)?.querySelector(".intent"); if (b && !b.dataset.hes) { b.dataset.hes = 1; b.innerHTML = "💭 " + T("Do dự", "Hesitant"); } } }); return r; }; }
+
+  // ---------- Ký Vật: hiệu ứng ----------
+  const hr = id => safe(() => hasRelic(id));
+  if (has("startTurn")) { const _st = startTurn; startTurn = function () { const r = _st.apply(this, arguments);
+    const post = () => safe(() => { if (!C || !C.en) return;
+      if (C.turn === 1 && !C._kv) { C._kv = 1; const al = C.en.filter(e => e.hp > 0);
+        if (hr("kv_gwyndra")) C.p.blk += 12; if (hr("kv_morrigan")) safe(() => drawN(2)); if (hr("kv_ornisa")) R.hp = Math.min(R.max, R.hp + 5);
+        if (hr("kv_seline")) C.p.st.s = (C.p.st.s || 0) + 2; if (hr("kv_nyx")) C.energy += 2;
+        for (const e of al) { if (hr("kv_arachne")) e.st.w = (e.st.w || 0) + 2; if (hr("kv_lamia")) e.st.bl = (e.st.bl || 0) + 3; if (hr("kv_dullahan")) e.st.v = (e.st.v || 0) + 2; } }
+      if (hr("kv_succubus")) C.p.blk += 3;
+      renderCombat(); });
+    if (r && typeof r.then === "function") return r.then(v => { post(); return v; }); post(); return r; }; }
+
+  // ---------- Giải thoát ----------
+  async function liberate(id, _vnRaw) {
+    const d = N[id]; const V = _vnRaw || vn;
+    await V({ slot: "en_" + id + "_free", fb: "en_" + id, name: nameOf(id), title: T("Giải Thoát", "Liberated"), lines: d.free.map(L2) });
+    const mm = MM(); if (mm) { mm.names = mm.names || {}; const first = !mm.names[id]; mm.names[id] = 1; if (first) safe(() => toast(T("Sổ Tên: đã ghi tên ", "Book of Names: recorded ") + nameOf(id))); }
+    if (!R.relics.includes("kv_" + id)) gainRelic("kv_" + id);
+    if (id === "nyx") R._nyxFreed = 1; memo(id, "free");
+    safe(save);
+  }
+  function memo(id, v) { const mm = MM(); if (!mm) return; mm.memo = mm.memo || {}; mm.memo[id] = v; safe(save); }
+  if (has("vn")) { const _vn = vn; vn = async function (o) {
+    try {
+      const m = o && typeof o.slot === "string" && /^en_([a-z0-9]+)$/.exec(o.slot);
+      if (m && o.choices && o.choices.length === 2 && o.choices[0].hot && typeof C !== "undefined" && C && C.en) {
+        const e = C.en.find(x => x.id === m[1] && x.hp <= 0);
+        if (e && e._freed && N[e.id]) { const r = await _vn.call(this, Object.assign({}, o, { choices: o.choices.concat([{ t: "✧ " + T("Giải thoát — gọi nàng bằng tên thật", "Liberate — call her by her true name"), hot: 1 }]) }));
+          if (r === 2) { await liberate(e.id, _vn); return 1; } memo(e.id, r === 0 ? "spare" : "kill"); return r; }
+        if (e) { const r = await _vn.apply(this, arguments); memo(e.id, r === 0 ? "spare" : "kill"); return r; }
+      }
+    } catch (x) { }
+    return _vn.apply(this, arguments); }; }
+  // ---------- kẻ địch nhớ mặt (giữa các hành trình) ----------
+  const MEMO_L = {
+    free: [T("…Lại là ngươi. Ta vẫn nhớ cái tên ngươi gọi.", "…You again. I still remember the name you called me."), T("Ta không muốn đánh nữa — nhưng lời thề không cho ta lùi.", "I don't want to fight anymore — but my oath won't let me yield.")],
+    kill: [T("Ngươi đã kết liễu ta một lần. Lần này ta nhớ.", "You finished me once. This time, I remember."), T("Ta nhớ mặt kẻ đã giết ta.", "I remember the face of the one who killed me.")],
+    spare: [T("Ngươi lại đến… Đêm đó ta vẫn chưa quên.", "You came back… I haven't forgotten that night."), T("Đừng nhìn ta như thế. Ta sẽ không nương tay đâu… có lẽ.", "Don't look at me like that. I won't hold back… probably.")] };
+  function bubble(e, txt) { const ef = safe(() => enEl(e).querySelector(".ef")); if (!ef) return; const r = ef.getBoundingClientRect(); const b = document.createElement("div"); b.className = "cvbub"; b.textContent = txt;
+    b.style.left = Math.max(8, Math.min(innerWidth - 228, r.left + r.width / 2 - 110)) + "px"; b.style.top = Math.max(40, r.top + 30) + "px"; document.body.appendChild(b);
+    b.animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none", offset: .1 }, { opacity: 1, offset: .85 }, { opacity: 0 }], { duration: 3600, fill: "forwards" }).onfinish = () => b.remove(); }
+  safe(() => { const st2 = document.createElement("style"); st2.textContent = `.cvbub{position:fixed;z-index:80;width:220px;padding:9px 11px;border-radius:12px;background:rgba(250,244,232,.96);color:#2a1d12;font:italic 600 13px/1.35 var(--fh,serif);box-shadow:0 6px 18px rgba(0,0,0,.5);pointer-events:none}.cvbub::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:rgba(250,244,232,.96)}`; document.head.appendChild(st2); });
+  if (has("startTurn")) { const _stM = startTurn; startTurn = function () { const r = _stM.apply(this, arguments);
+    const post = () => safe(() => { if (!C || !C.en || C.turn !== 1 || C._memo) return; C._memo = 1; const mm = MM(); const mo = (mm && mm.memo) || {};
+      let k = 0; for (const e of C.en) { const v = mo[e.id]; if (!v || e.hp <= 0 || !(e.d.boss || e.d.elite)) continue;
+        if (v === "free") { const c = Math.round(e.max * .1); e.hp = Math.max(1, e.hp - c); }
+        else if (v === "kill") e.st.s = (e.st.s || 0) + 2;
+        else if (v === "spare") e.st.w = (e.st.w || 0) + 2;
+        const L = MEMO_L[v]; setTimeout(() => bubble(e, L[Math.floor(Math.random() * L.length)]), 600 + 900 * k++); }
+      if (k) renderCombat(); });
+    if (r && typeof r.then === "function") return r.then(v => { post(); return v; }); post(); return r; }; }
+  if (has("victory")) { const _vi = victory; victory = async function () {
+    try { if (typeof C !== "undefined" && C && C.en) {
+      for (const e of C.en) if (e._freed && e.hp <= 0 && N[e.id] && (e.d.final || !(typeof MON_SCENES !== "undefined" && MON_SCENES[e.d.scene]))) { await liberate(e.id); e._freed = 0; }
+      // Ký Vật sau trận
+      if (hr("kv_dryad")) R.hp = Math.min(R.max, R.hp + 6);
+      if (hr("kv_vampire")) { R.max += 1; R.hp += 1; }
+      // hạ tinh anh → một mảnh ký ức của boss màn này
+      if (C.kind === "e" && R.bosses && N[R.bosses[R.act]]) { const b = R.bosses[R.act]; setTimeout(() => addFrag(b, T("Rơi ra từ tinh anh vừa gục — nó từng biết ", "Dropped by the fallen elite — it once knew ") + shortN(b) + "."), 2600); }
+    } } catch (x) { }
+    return _vi.apply(this, arguments); }; }
+
+  // ---------- nguồn mảnh: Sự kiện, Tháp Quạ, truyện ----------
+  const actIds = () => { const P = POOLS[R.act]; const ids = new Set(); safe(() => P.e.forEach(g => g.forEach(x => N[x] && ids.add(x)))); const b = R.bosses && R.bosses[R.act]; if (b && N[b]) ids.add(b); return [...ids]; };
+  async function tower() {
+    const cand = actIds().filter(x => x !== "morrigan" && frags(x) < 3).sort(() => Math.random() - .5).slice(0, 3);
+    if (!cand.length) return false;
+    const r = await vn({ slot: "ev_tower", fb: "en_morrigan", name: "Morrigan", title: T("Tháp Quạ", "The Crow Tower"),
+      lines: [T("~Trên đỉnh tháp, giữa hàng nghìn cuộn giấy, một người đàn bà khoác áo lông quạ đang viết.", "~At the top of the tower, among thousands of scrolls, a woman in a crow-feather cloak is writing."), T("Ta giữ tên của người chết. Ngươi muốn một mảnh à? Được thôi.", "I keep the names of the dead. You want a piece of one? Very well."), T("Nhưng ta không cho không. Đưa ta một ký ức của ngươi.", "But nothing is free. Give me one of your memories.")],
+      choices: cand.map(id => ({ t: `🕯 ${shortN(id)} (${frags(id)}/3) — ${T("đổi 1 ký ức", "trade 1 memory")}` })).concat([{ t: T("Rời đi", "Leave") }]) });
+    if (r >= 0 && r < cand.length) {
+      const id = cand[r];
+      await new Promise(res => MEM().openPanel({ host: document.body, title: "🪶 " + T("Đưa Morrigan một ký ức", "Give Morrigan a memory"), sub: T("Nàng sẽ cất nó vào sổ. Ngươi sẽ không bao giờ nhớ lại nó.", "She will file it away in her ledger. You will never remember it again."),
+        go: T("Đưa cho nàng", "Hand it over"), effCard: () => T("→ 1 mảnh ký ức", "→ 1 fragment"), effRel: () => T("→ 1 mảnh ký ức", "→ 1 fragment"),
+        onPick: async (t, item) => { MEM().forget(t, item); await MEM().burnFx(t === "card" ? cardHTML(item) : `<div class="rl">${esc(RELICS[item].n)}</div>`, t === "card" ? CARDS[item.id].n : RELICS[item].n); await MEM().afterBurn(t === "card" ? "card" : "rel"); addFrag(id, T("Morrigan chép lại cho ngươi từ cuốn sổ của nàng.", "Morrigan copied it for you from her ledger.")); res(); },
+        onCancel: res }));
+    }
+    return true;
+  }
+  if (has("doEvent")) { const _de = doEvent; doEvent = async function () {
+    if (RR() && R.act <= 2 && Math.random() < .2 && MEM()) { let ok = false; try { ok = await tower(); } catch (x) { } if (ok) { nodeDone(); return; } }
+    const r = await _de.apply(this, arguments);
+    safe(() => { if (Math.random() < .3) { const ids = actIds().filter(x => frags(x) < 3); if (ids.length) { const id = ids[Math.floor(Math.random() * ids.length)]; setTimeout(() => addFrag(id, T("Ngươi tìm thấy nó giữa tro tàn của sự kiện vừa qua.", "You found it among the ashes of what just happened.")), 700); } } });
+    return r; }; }
+  if (has("beginRun")) { const _br = beginRun; beginRun = function () { const r = _br.apply(this, arguments);
+    safe(() => { if (!RR()) return; R.names = {}; const mm = MM(); const known = (mm && mm.names) || {};
+      let rd = {}; safe(() => { const st = JSON.parse(localStorage.getItem("cinderveil_comic") || "{}"); rd = st.read || {}; });
+      for (const id of Object.keys(N)) { let n = known[id] ? 1 : 0;
+        for (const [ch, who] of Object.entries(COMIC_FR)) if (who === id) safe(() => { const ep = window.COMIC.EPS.find(x => x.id === ch); if (ep && (rd[ch] || []).length >= ep.pages.length * .9) n++; });
+        if (n) R.names[id] = Math.min(2, n); }
+    }); return r; }; }
+
+  // ---------- Sổ Tên trong Biên Niên ----------
+  if (has("showCodex")) { const _sc = showCodex; showCodex = function (tab) {
+    const r = _sc.call(this, tab === "nam" ? "reg" : tab);
+    safe(() => { const tb = q("#modal .tabs"); if (!tb) return; const b = document.createElement("button"); b.className = "tab" + (tab === "nam" ? " on" : ""); b.dataset.t = "nam"; b.textContent = T("Tên Thật", "True Names"); b.onclick = () => showCodex("nam"); tb.appendChild(b);
+      if (tab !== "nam") return; tb.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x === b));
+      while (tb.nextSibling) tb.nextSibling.remove();
+      const mm = MM() || {}; const known = mm.names || {}; const seen = (mm.cx && mm.cx.en) || {};
+      const html = `<p class="muted" style="text-align:center;margin:8px 0">${T("Gom 3 mảnh ký ức trong một hành trình rồi gọi tên nàng giữa trận. Giải thoát được ai, tên nàng sẽ ghi lại ở đây mãi mãi — và hành trình sau ngươi bắt đầu với 1 mảnh của nàng.", "Gather 3 fragments in one journey, then speak her name mid-fight. Whoever you liberate is recorded here forever — and future journeys start with 1 of her fragments.")}</p>` +
+        Object.keys(N).map(id => { const d = N[id]; const e = ENEMIES[id]; if (!e) return "";
+          if (known[id]) return `<div class="cx"><h3>${esc(nameOf(id))} <small class="muted">${esc(e.n)}</small></h3>${d.f.map(t => `<p class="cxq">🕯 ${esc(L2(t))}</p>`).join("")}<p class="cxs">✧ ${esc(L2(d.free[d.free.length - 1]).replace(/^~/, ""))}</p><p class="muted">${T("Ký Vật", "Keepsake")}: ${esc(L2(d.kv[0]))} — ${esc(L2(d.kv[1]))}</p><p class="muted">${T("Gặp lại ở hành trình sau: nàng mất 10% máu, và ngươi bắt đầu với 1 mảnh của nàng.", "Meeting again in later journeys: she loses 10% HP, and you start with 1 of her fragments.")}</p></div>`;
+          const mv = (mm.memo || {})[id]; const ms = mv === "kill" ? T(" · nàng nhớ ngươi đã kết liễu nàng (+2 Sức Mạnh khi gặp lại)", " · she remembers you killed her (+2 Strength when you meet again)") : mv === "spare" ? T(" · nàng nhớ ngươi đã tha mạng (bắt đầu với 2 Suy Yếu)", " · she remembers you spared her (starts with 2 Weak)") : "";
+          if (seen[id] !== undefined) return `<div class="cx lock"><h3>${esc(e.n)}</h3><p class="muted">${T("Chưa giải thoát", "Not yet liberated")}${ms}${frags(id) ? " · " + T("hành trình này", "this journey") + ": " + frags(id) + "/3" : ""}</p></div>`;
+          return `<div class="cx lock"><h3>???</h3><p class="muted">${T("Chưa gặp", "Not yet met")}</p></div>`; }).join("");
+      tb.insertAdjacentHTML("afterend", html); });
+    return r; }; }
+
+  // ---------- ô ảnh: Tháp Quạ ----------
+  safe(() => { if (typeof SLOTS === "undefined" || SLOT_BY_ID.ev_tower) return; const g = SLOTS.some(x => x.g === "Cảnh sự kiện") ? "Cảnh sự kiện" : (SLOT_BY_ID.bg_death && SLOT_BY_ID.bg_death.g);
+    const Q = typeof W2_Q !== "undefined" ? W2_Q : "masterpiece, best quality, amazing quality, very aesthetic, absurdres, newest";
+    const STY = typeof W2_STY !== "undefined" ? W2_STY : "anime coloring, dark fantasy, gothic, dramatic lighting, cinematic lighting";
+    const idt = (safe(() => enIdent("morrigan")) || "black hair, long hair, red eyes, black feather cloak").split(", ").filter(t => !/grin|smirk|looking down at viewer/.test(t)).join(", ");
+    const s = { id: "ev_tower", g, n: T("Tháp Quạ (sự kiện đổi ký ức)", "The Crow Tower (memory-trade event)"), neg: (SLOT_BY_ID.en_morrigan && SLOT_BY_ID.en_morrigan.neg) || "", rec: 1, opt: true, nsfw: false, big: true, land: 0,
+      note: T("Ảnh thường — dùng nguyên prompt. Khung DỌC.", "Safe image — use the prompt as is. PORTRAIT."),
+      desc: T("Sự kiện Tháp Quạ: Morrigan ngồi viết tên người chết giữa hàng nghìn cuộn giấy, đàn quạ đậu quanh, nến leo lét. Nàng đổi mảnh ký ức lấy ký ức của ngươi.", "The Crow Tower event: Morrigan writes the names of the dead among thousands of scrolls, crows all around, candles guttering. She trades fragments for your memories.") };
+    s.pos = safe(() => w2post([Q, "1girl, solo, mature female", idt, "sitting at old wooden desk, writing in huge ledger with quill pen, (thousands of scrolls:1.1), stacks of old books, crows perched on shelves, candlelight, tower interior, round window with red moon, looking at viewer, half-closed eyes, upper body", STY].join(", "), s)) || "";
+    SLOTS.push(s); SLOT_BY_ID[s.id] = s; });
+
+  window.CVNAMES = { N, addFrag, frags, liberate, tower, doCall };
 })();
 </script></body></html>
