@@ -18796,8 +18796,425 @@ INS("c06","9",[
 // trang 9 cũ của chương 6 không còn là trang kết mùa
 (()=>{const pg=CH.find(c=>c.id==="c06").pages.find(p=>p.id==="9");const last=pg.p[pg.p.length-1];pg.p[pg.p.length-1]=last.filter(t=>!(Array.isArray(t)&&t[0]==="c"&&/End of Season/.test(t[2]||"")));})();
 
+// ---------------- MÙA 2 — "THÁNH CA DƯỚI LÒNG ĐẤT" (bộ ba: Brunhild, Tsubaki, Seraphine trẻ + Elise) ----------------
+SEASONS.push({id:2,n:{vi:"Mùa 2 — Thánh Ca Dưới Lòng Đất",en:"Season 2 — Hymns Beneath the Earth"}});
+Object.assign(CAST,{
+ elis:{n:"Elise",d:"ELISE — adult young nun, soft round face, big blue eyes, long straight blonde hair mostly hidden under a black veil, black nun habit with a white collar, a small silver cross necklace, a wooden rosary wrapped around her left wrist, shy worried expression."},
+ ornY:{n:"Ornisa (thời trẻ)",d:"ORNISA, young (the past) — adult woman, gentle oval face, warm hazel eyes, long wavy ash-brown hair, plain white novice robe with a gold-thread flame emblem on the chest, a small silver flame pendant."},
+ orn:{n:"Ornisa (Giám Mục)",d:"ORNISA, bishop — the same gentle oval face now thin and tired, hazel eyes with dark circles, long wavy ash-brown hair under a white lace veil hanging behind her head, white-and-gold bishop vestments, a tall golden mitre, white silk gloves, a golden holy staff topped with a small flame that glows a sickly pale green."},
+ selW:{n:"Seline (thiên thần)",d:"SELINE, angel (before her fall) — adult woman, serene face, golden eyes, very long straight white hair, large pure-white feathered wings, an intact golden halo, flowing white dress, barefoot, a soft glow around her."},
+ selB:{n:"Seline (sa ngã)",d:"SELINE, fallen — the same serene face and golden eyes, very long straight white hair, large BLACK feathered wings, a cracked dark halo, torn white dress, broken iron chains hanging from her wrists."},
+ cnt:{n:"Kẻ Đếm Linh Hồn",d:"THE SOUL-COUNTER — adult woman scribe of the Church, very pale skin, short white hair, glowing pale-green eyes, black robe with strings of small bone beads, holds a huge ledger and a bone stylus."},
+ cult:{n:"Tín đồ",d:"CHURCH FAITHFUL — men and women in plain grey hooded robes holding candles, faces calm and tired, praying."},
+});
+CH.push(
+// ================= CHƯƠNG 7 =================
+{id:"c07",s:2,no:7,n:{vi:"Thánh Ca Dưới Lòng Đất",en:"Hymns Beneath the Earth"},u:{act:2},
+ sum:{vi:"Năm 306. Một nữ tu trẻ trèo lên từ lòng đất, ôm theo một cuốn sổ — và câu hỏi không ai dám hỏi: lời cầu nguyện đã chảy về đâu?",en:"Year 306. A young nun climbs up out of the earth clutching a ledger — and a question no one dares ask: where have the prayers been going?"},
+ pages:[
+ {L:"F3 LR2 F2",c:"hand sera brun tsub",p:[
+  ["WIDE SHOT, present day, warm firelight","The Last Bonfire inside the roofless ruined shrine. A gloved hand (first-person view) lowers a tiny ember into the dying fire; the flame rises a little.","Hiện tại. Bàn tay đeo găng thả đốm than vào đống lửa; ngọn lửa nhích lên.",["c","top-left corner","The present. The Last Bonfire.","Hiện tại. Đống Lửa Cuối Cùng."]],
+  ["CLOSE-UP","SERAPHINE smiling toward the fire, blindfolded, hands open to its warmth.","Seraphine mỉm cười về phía ngọn lửa.",["s","sera","top-left, beside Seraphine's head","Welcome home, Ashen One.","Mừng ngươi về nhà, Kẻ Tro Tàn."]],
+  ["CLOSE-UP","BRUNHILD leaning on her greatsword at the doorway, eyes narrowed at the viewer.","Brunhild tựa kiếm ở cửa, nheo mắt nhìn người chơi.",["s","brun","top-right, beside Brunhild's head","Another one who forgot his name.","Thêm một kẻ quên tên mình."]],
+  ["MEDIUM SHOT","TSUBAKI sitting cross-legged, sharpening her katana, glancing up with a faint smile.","Tsubaki ngồi mài kiếm, liếc lên, khẽ cười.",["s","tsub","top-left, beside Tsubaki's head","So did I, once. Be kind, Brunhild.","Ta cũng từng thế. Nhẹ nhàng thôi, Brunhild."]]]},
+ {L:"F2 LR3 F2",c:"sera brun hand",p:[
+  ["MEDIUM SHOT","SERAPHINE turns her face toward BRUNHILD.","Seraphine quay về phía Brunhild.",["s","sera","top-left, beside Seraphine's head","He must go below the city next. Into the catacombs.","Chặng tới hắn phải xuống dưới thành. Vào hầm mộ."]],
+  ["CLOSE-UP","BRUNHILD's jaw tightens; she looks at the floor.","Brunhild nghiến hàm, nhìn xuống sàn.",[]],
+  ["CLOSE-UP","A cracked stone in the shrine floor, a faint violet glow leaking from underneath.","Phiến đá nứt dưới sàn đền, ánh tím le lói rỉ lên.",[]],
+  ["WIDE SHOT","BRUNHILD sits down by the fire across from the viewer's gloved hands.","Brunhild ngồi xuống bên lửa, đối diện người chơi.",["s","brun","top-right, beside Brunhild's head","Then you should hear about the nun who climbed up from there.","Vậy ngươi nên nghe chuyện cô nữ tu trèo lên từ dưới đó."]]]},
+ {L:"F3 LR2 F2",c:"brun tsub sera",p:[
+  ["WIDE SHOT, flashback colors, night","The same shrine years ago, a little less ruined. Ash falls softly like snow outside the doorway.","Hồi tưởng: cũng ngôi đền ấy, nhiều năm trước. Tro rơi như tuyết.",["c","top-left corner","Year three hundred and six.","Năm thứ ba trăm lẻ sáu."]],
+  ["MEDIUM SHOT","SERAPHINE, newly the Fire Keeper, kneels by the fire feeding it twigs clumsily.","Seraphine, Người Giữ Lửa mới, vụng về thêm củi.",["s","sera","top-left, beside Seraphine's head","Like this? Is it too much?","Thế này à? Có nhiều quá không?"]],
+  ["MEDIUM SHOT","TSUBAKI guides Seraphine's hands gently.","Tsubaki nhẹ nhàng đỡ tay Seraphine.",["s","tsub","top-right, beside Tsubaki's head","Feed it like a sleeping child. Slowly.","Cho nó ăn như dỗ trẻ ngủ. Chậm thôi."]],
+  ["WIDE SHOT","BRUNHILD stands guard at the entrance, the moon hidden behind ash clouds.","Brunhild canh ở cửa, trăng khuất sau mây tro.",["c","bottom-right corner","Two years since the swordswoman came. One since the blind girl learned the fire.","Hai năm từ khi nữ kiếm sĩ đến. Một năm từ khi cô gái mù học giữ lửa."]]]},
+ {L:"F2 LR2 F3",c:"brun sera tsub",p:[
+  ["CLOSE-UP","BRUNHILD's eyes flick toward the floor; the old stone she laid over the crack.","Brunhild liếc xuống phiến đá nàng từng chặn khe nứt.",[]],
+  ["CLOSE-UP","SERAPHINE tilts her head, listening.","Seraphine nghiêng đầu lắng nghe.",["s","sera","top-left, beside Seraphine's head","Do you hear it? Singing.","Các người có nghe không? Tiếng hát."]],
+  ["CLOSE-UP","TSUBAKI pauses her whetstone, ear turned down.","Tsubaki dừng tay mài, nghiêng tai xuống.",["s","tsub","top-right, beside Tsubaki's head","From below the ground.","Từ dưới lòng đất."]],
+  ["WIDE SHOT, cross-section view","A dramatic cutaway: under the ruined city, deep catacombs full of candles where hundreds of hooded faithful sing; faint golden threads of light flow DOWN, not up.","Mặt cắt: dưới thành là hầm mộ đầy nến, hàng trăm tín đồ đang hát; những sợi sáng vàng chảy XUỐNG, không phải lên.",["c","bottom-left corner","Beneath Aldrenn, the Church of Ornis sang for the Flame. Day and night.","Dưới Aldrenn, Giáo hội Ornis hát cho Ngọn Lửa. Ngày lẫn đêm."]]]},
+ {L:"F3 LR2 F2",c:"brun tsub elis",p:[
+  ["WIDE SHOT","A loud crack: a stone slab at the back of the shrine shifts. BRUNHILD and TSUBAKI spring up, weapons drawn.","Một tiếng nứt: phiến đá cuối đền dịch chuyển. Brunhild và Tsubaki bật dậy rút kiếm.",[]],
+  ["CLOSE-UP","A pale hand with a wooden rosary claws out of the gap in the floor.","Một bàn tay xanh xao quấn tràng hạt gỗ bám lên từ khe sàn.",[]],
+  ["CLOSE-UP","TSUBAKI's katana tip stops an inch from the hand.","Mũi kiếm Tsubaki dừng sát bàn tay.",["s","tsub","top-right, beside Tsubaki's head","Name yourself.","Xưng tên."]],
+  ["MEDIUM SHOT","ELISE crawls out of the hole, soot-stained, veil torn, clutching a thick book wrapped in cloth to her chest.","Elise bò ra khỏi hố, lấm lem, khăn trùm rách, ôm chặt cuốn sổ bọc vải.",["s","elis","bottom-left, beside Elise's head","Please… don't let them take it back.","Xin… đừng để họ lấy lại nó."]]]},
+ {L:"F2 LR3 F2",c:"elis sera brun",p:[
+  ["MEDIUM SHOT","ELISE collapses forward; SERAPHINE catches her by feel.","Elise ngã gục; Seraphine lần tay đỡ lấy.",[]],
+  ["CLOSE-UP","SERAPHINE's hand on Elise's back; she flinches at something under the cloth.","Tay Seraphine chạm lưng Elise, nàng khựng lại.",["s","sera","top-left, beside Seraphine's head","Her back is burning. Not with fever.","Lưng cô ấy nóng rực. Không phải sốt."]],
+  ["CLOSE-UP","BRUNHILD looks at the wrapped book, wary.","Brunhild nhìn cuốn sổ, cảnh giác.",[]],
+  ["WIDE SHOT","They lay ELISE by the fire under a wool blanket. The book stays locked in her arms even unconscious.","Họ đặt Elise bên lửa. Dù bất tỉnh, nàng vẫn ôm chặt cuốn sổ.",["c","bottom-right corner","She would not let go of it. Not even in her sleep.","Cô không chịu buông nó. Kể cả trong giấc ngủ."]]]},
+ {L:"F3 F2 F2",c:"elis sera",p:[
+  ["MEDIUM SHOT, dawn","ELISE wakes by the fire; SERAPHINE sits beside her humming softly.","Elise tỉnh dậy bên lửa; Seraphine ngồi cạnh khẽ ngân nga.",["s","sera","top-right, beside Seraphine's head","You're safe. The fire doesn't let crows or bishops in.","Cô an toàn rồi. Lửa không cho quạ hay giám mục vào."]],
+  ["CLOSE-UP","ELISE startled, then ashamed, touching her bare head where the veil slipped.","Elise giật mình, rồi xấu hổ chạm lên mái đầu lộ ra.",["s","elis","top-left, beside Elise's head","I'm Elise. A novice. A copyist of hymns.","Con là Elise. Tập sinh. Chép thánh ca."]],
+  ["CLOSE-UP","ELISE corrects herself, eyes lowered.","Elise sửa lời, mắt cụp xuống.",["s","elis","bottom-left, beside Elise's head","I was.","Đã từng."]]]},
+ {L:"F2 LR3 F2",c:"elis brun tsub",p:[
+  ["MEDIUM SHOT","BRUNHILD crouches in front of Elise, arms on knees.","Brunhild ngồi xổm trước mặt Elise.",["s","brun","top-right, beside Brunhild's head","Who burned your back, novice?","Ai đốt lưng ngươi, tập sinh?"]],
+  ["CLOSE-UP","ELISE grips the book tighter.","Elise ôm cuốn sổ chặt hơn.",[]],
+  ["CLOSE-UP","TSUBAKI, softer, offering a cup of warm water.","Tsubaki dịu giọng, đưa chén nước ấm.",["s","tsub","top-left, beside Tsubaki's head","Start from the beginning. We have the whole night.","Kể từ đầu đi. Bọn ta có cả đêm."]],
+  ["WIDE SHOT","ELISE looks into the fire; the flames seem to show candles and a vaulted underground hall.","Elise nhìn vào lửa; ngọn lửa như hiện ra những ngọn nến và mái vòm dưới lòng đất.",["s","elis","bottom-left, beside Elise's head","Then I'll start with her. With Her Grace.","Vậy con kể từ người. Từ Đức Giám Mục."]]]},
+ {L:"F3 LR2 F2",c:"orn cult elis",p:[
+  ["WIDE SHOT, warm golden candlelight","The Holy Catacombs of Ornis: a vast vaulted hall of bones and candles, rows of grey-robed faithful singing.","Hầm Mộ Thánh Ornis: đại sảnh mái vòm, nến và xương, tín đồ áo xám hát.",["c","top-left corner","The Holy Catacombs. Elise's home since she was a child.","Hầm Mộ Thánh. Nhà của Elise từ thuở nhỏ."]],
+  ["MEDIUM SHOT","BISHOP ORNISA walks between the rows, touching heads in blessing with gloved hands.","Giám Mục Ornisa đi giữa hàng tín đồ, đặt tay đeo găng ban phước.",[]],
+  ["CLOSE-UP","ELISE, among the novices, gazing up at Ornisa with admiration.","Elise giữa đám tập sinh, ngước nhìn Ornisa ngưỡng mộ.",["w","elis","top-right, beside Elise's mouth","She remembered every one of our names.","Người nhớ tên từng đứa bọn con."]],
+  ["MEDIUM SHOT","ORNISA smiles at a group of young adult novices, staff glowing pale.","Ornisa mỉm cười với nhóm tập sinh, quyền trượng sáng nhạt.",["s","orn","top-left, beside Ornisa's head","We need not be heard, children. Only that the Flame be warm.","Ta không cần được nghe thấy, các con. Chỉ cần Ngọn Lửa được ấm."]]]},
+ {L:"F2 LR3 F2",c:"elis orn",p:[
+  ["MEDIUM SHOT","ELISE in a small candle-lit scriptorium, copying hymns into a big book with careful handwriting.","Elise trong phòng chép kinh, cẩn thận chép thánh ca.",["c","top-left corner","My task was copying the hymn books. Seven hymns, a thousand times.","Việc của con là chép sách thánh ca. Bảy bài, một nghìn lần."]],
+  ["CLOSE-UP","Her ink-stained fingers; the words of the Seventh Hymn on the page.","Ngón tay lấm mực; lời Thánh Ca Thứ Bảy trên trang giấy.",[]],
+  ["CLOSE-UP","ORNISA's gloved hand placing a warm bread roll beside Elise's inkpot.","Bàn tay đeo găng của Ornisa đặt ổ bánh ấm cạnh lọ mực.",["s","orn","top-right, beside Ornisa's hand","You skipped supper again.","Con lại bỏ bữa tối rồi."]],
+  ["WIDE SHOT","ORNISA and ELISE share the bread by candlelight; Ornisa keeps her gloves on.","Hai người chia bánh dưới nến; Ornisa không tháo găng.",["s","elis","bottom-left, beside Elise's head","Why do you always wear gloves, Your Grace?","Sao người lúc nào cũng đeo găng vậy?"]]]},
+ {L:"F3 F2 F2",c:"orn elis",p:[
+  ["CLOSE-UP","ORNISA pauses, her smile fixed for a moment.","Ornisa khựng lại, nụ cười đứng yên một thoáng.",["s","orn","top-left, beside Ornisa's head","Old hands get cold, child.","Tay người già hay lạnh, con ạ."]],
+  ["CLOSE-UP","Detail: at the edge of the silk glove, a thin line of grey, cracked skin at her wrist.","Cận cảnh: mép găng lụa, một vệt da xám nứt nẻ ở cổ tay.",[]],
+  ["MEDIUM SHOT","ELISE didn't notice, happily eating; ORNISA pulls her sleeve down.","Elise không để ý, vui vẻ ăn; Ornisa kéo tay áo xuống.",["c","bottom-right corner","The oldest priests said she had looked young for a hundred and fifty years.","Người trông còn trẻ. Các cha già nói người trông trẻ như thế đã một trăm năm mươi năm."]]]},
+ {L:"F2 LR3 F2",c:"elis cnt",p:[
+  ["WIDE SHOT","ELISE carries a stack of old books down a narrow stair into a forbidden lower archive.","Elise ôm chồng sách cũ xuống cầu thang hẹp vào kho lưu trữ tầng dưới.",["c","top-left corner","One night I was sent to fetch old hymn books from the lower archive.","Một đêm, con được sai xuống kho tầng dưới lấy sách thánh ca cũ."]],
+  ["CLOSE-UP","A shelf of identical black ledgers, one lying open on a desk.","Một kệ đầy những cuốn sổ đen giống hệt nhau, một cuốn mở trên bàn.",[]],
+  ["CLOSE-UP","A pale woman's silhouette (the SOUL-COUNTER) passing at the far end of the archive, carrying a lantern.","Bóng một người đàn bà xanh xao (Kẻ Đếm Linh Hồn) đi qua cuối kho, cầm đèn.",[]],
+  ["MEDIUM SHOT","ELISE hides behind a shelf, holding her breath, as the lantern light fades away.","Elise nấp sau kệ, nín thở, ánh đèn khuất dần.",["w","elis","bottom-left, beside Elise's mouth","Sister Counter… she never speaks to anyone.","Chị Đếm… chưa bao giờ nói chuyện với ai."]]]},
+ {L:"F3 LR2 F2",c:"elis",p:[
+  ["CLOSE-UP, over the shoulder","The open ledger: columns of names, a number beside each, and a small mark: an arrow pointing DOWN.","Cuốn sổ mở: cột tên người, một con số bên cạnh, và một ký hiệu: mũi tên chỉ XUỐNG.",[]],
+  ["CLOSE-UP","ELISE's finger tracing a name she knows.","Ngón tay Elise dò theo một cái tên nàng quen.",["w","elis","top-left, beside Elise's mouth","Brother Aldo… he prayed in the lower hall until he died.","Thầy Aldo… thầy cầu nguyện ở sảnh dưới tới chết."]],
+  ["CLOSE-UP","Beside the name: 'Offered. Flowed: below.'","Cạnh cái tên: «Đã dâng. Chảy về: bên dưới.»",[]],
+  ["WIDE SHOT","ELISE turns the pages faster and faster; hundreds of names, all with the downward arrow.","Elise lật nhanh dần; hàng trăm cái tên, đều có mũi tên chỉ xuống.",["c","bottom-right corner","Not up, to the Flame. Down.","Không phải lên, tới Ngọn Lửa. Mà xuống."]]]},
+ {L:"F4 F2",c:"elis",p:[
+  ["SPLASH, large panel","The last page of the ledger: a diagram drawn in faded ink — a bonfire at the top, the catacombs in the middle, and the golden lines of prayer flowing DOWN past them into a dark violet abyss shaped like a sleeping woman.","Trang cuối: sơ đồ mực phai — đống lửa ở trên, hầm mộ ở giữa, những dòng cầu nguyện vàng chảy XUỐNG một vực tím hình người đàn bà đang ngủ.",[]],
+  ["CLOSE-UP","ELISE's trembling lips.","Đôi môi Elise run rẩy.",["w","elis","top-left, beside Elise's mouth","Then who has been listening to us?","Vậy ai đã nghe chúng con cầu nguyện?"]]]},
+ {L:"F2 LR2 F3",c:"elis orn",p:[
+  ["MEDIUM SHOT","ELISE runs up the stairs, the ledger hugged to her chest.","Elise chạy lên cầu thang, ôm cuốn sổ.",["c","top-left corner","I thought Her Grace didn't know. I thought she would want to know.","Con nghĩ Đức Giám Mục không biết. Con nghĩ người sẽ muốn biết."]],
+  ["CLOSE-UP","ORNISA alone in her chamber, kneeling before a tall statue of an angel whose face is chiselled smooth.","Ornisa một mình trong phòng, quỳ trước tượng thiên thần bị đục mất mặt.",[]],
+  ["CLOSE-UP","ORNISA's lips moving silently, gloves off; her bare hands are grey and cracked.","Ornisa thì thầm; găng đã tháo, đôi tay xám và nứt nẻ.",[]],
+  ["WIDE SHOT","ELISE bursts into the doorway; ORNISA hastily pulls on her gloves.","Elise xông vào cửa; Ornisa vội đeo găng.",["s","elis","bottom-left, beside Elise's head","Your Grace! The prayers — they don't reach the Flame!","Thưa người! Lời cầu nguyện — chúng không tới Ngọn Lửa!"]]]},
+ {L:"F3 LR2 F2",c:"orn elis",p:[
+  ["MEDIUM SHOT","ORNISA rises slowly, looking at the ledger in Elise's arms.","Ornisa chậm rãi đứng dậy, nhìn cuốn sổ trong tay Elise.",[]],
+  ["CLOSE-UP","ORNISA's face: no surprise at all. Only tiredness.","Gương mặt Ornisa: không hề ngạc nhiên. Chỉ mệt mỏi.",[]],
+  ["CLOSE-UP","ELISE realizing, eyes widening.","Elise nhận ra, mắt mở to.",["w","elis","top-right, beside Elise's mouth","…You knew.","…Người biết."]],
+  ["MEDIUM SHOT","ORNISA steps closer, voice gentle.","Ornisa bước lại gần, giọng dịu dàng.",["s","orn","top-left, beside Ornisa's head","Child. You have read too much.","Con à. Con đã đọc quá nhiều rồi."]]]},
+ {L:"F2 LR3 F2",c:"orn elis",p:[
+  ["MEDIUM SHOT","ORNISA kneels to Elise's height, hands on her shoulders.","Ornisa quỳ xuống ngang tầm Elise, đặt tay lên vai nàng.",["s","orn","top-left, beside Ornisa's head","If they stop praying, they stop hoping. Then they go Hollow.","Nếu họ thôi cầu nguyện, họ thôi hy vọng. Rồi họ hoá Rỗng."]],
+  ["CLOSE-UP","ELISE shaking her head, tears forming.","Elise lắc đầu, nước mắt dâng.",["s","elis","top-right, beside Elise's head","But they're praying to nothing!","Nhưng họ đang cầu nguyện với hư không!"]],
+  ["CLOSE-UP","ORNISA's eyes, very sad.","Đôi mắt Ornisa, rất buồn.",["s","orn","top-left, beside Ornisa's head","Hope does not need an answer.","Hy vọng không cần câu trả lời."]],
+  ["WIDE SHOT","ORNISA stands and raises her staff; its pale-green flame brightens.","Ornisa đứng lên, giơ quyền trượng; ngọn lửa xanh nhạt bùng sáng.",["s","orn","bottom-right, beside Ornisa's head","I'm sorry, Elise. You must forget this.","Ta xin lỗi, Elise. Con phải quên chuyện này."]]]},
+ {L:"F3 LR2 F2",c:"orn elis",p:[
+  ["MEDIUM SHOT, implied, no gore","ELISE turned away, back toward the viewer; ORNISA touches the staff's glowing seal to the cloth over her back; a burst of pale-green light.","Elise quay lưng; Ornisa chạm dấu ấn phát sáng của quyền trượng lên lớp áo sau lưng nàng; loé sáng xanh nhạt.",[]],
+  ["CLOSE-UP","ELISE's face, eyes squeezed shut, biting her lip, not crying out.","Elise nhắm chặt mắt, cắn môi, không kêu.",[]],
+  ["CLOSE-UP","ORNISA's face, a single tear running down.","Một giọt nước mắt lăn trên má Ornisa.",["w","orn","top-right, beside Ornisa's mouth","The seal of Ornis. No chapel will open its doors to you.","Dấu niêm Ornis. Không nhà nguyện nào mở cửa cho con nữa."]],
+  ["WIDE SHOT","ORNISA turns her back and walks away down the corridor, not looking back.","Ornisa quay lưng bước đi dọc hành lang, không ngoái lại.",["s","orn","bottom-left, beside Ornisa's head","Leave the catacombs. And never pray again.","Rời hầm mộ đi. Và đừng bao giờ cầu nguyện nữa."]]]},
+ {L:"F2 LR3 F2",c:"elis",p:[
+  ["MEDIUM SHOT","ELISE alone in the dim chamber, trembling, the ledger still on the floor where she dropped it.","Elise một mình trong phòng tối, run rẩy, cuốn sổ nằm dưới sàn.",[]],
+  ["CLOSE-UP","Her hand slowly reaching for the ledger.","Bàn tay nàng chậm rãi vươn tới cuốn sổ.",[]],
+  ["CLOSE-UP","She grabs it and hugs it to her chest.","Nàng chộp lấy, ôm chặt vào ngực.",["w","elis","top-right, beside Elise's mouth","If I forget, no one will remember them.","Nếu con quên, sẽ không ai nhớ đến họ."]],
+  ["WIDE SHOT","ELISE climbing a crumbling forgotten shaft upward through roots and old bones, toward a faint warm light far above.","Elise trèo lên một đường ống cũ đổ nát, qua rễ cây và xương, về phía đốm sáng ấm tít trên cao.",["c","bottom-left corner","She climbed for two days. Toward the only warmth she could feel.","Cô trèo suốt hai ngày. Về phía hơi ấm duy nhất cô cảm nhận được."]]]},
+ {L:"F3 LR2 F2",c:"elis brun tsub sera",p:[
+  ["MEDIUM SHOT, back at the shrine","ELISE finishes her story, the ledger on her knees; BRUNHILD, TSUBAKI and SERAPHINE around the fire.","Trở lại đền: Elise kể xong, cuốn sổ trên gối; ba người quanh lửa.",[]],
+  ["CLOSE-UP","TSUBAKI, angry, hand tight on her katana.","Tsubaki giận dữ, siết chuôi kiếm.",["s","tsub","top-right, beside Tsubaki's head","She burned her own novice for asking a question.","Bà ta đốt chính tập sinh của mình vì nó dám hỏi."]],
+  ["CLOSE-UP","ELISE shakes her head quickly.","Elise vội lắc đầu.",["s","elis","top-left, beside Elise's head","She cried. Bishops don't cry.","Người đã khóc. Giám mục không khóc."]],
+  ["MEDIUM SHOT","SERAPHINE reaches out and finds Elise's hand.","Seraphine đưa tay tìm bàn tay Elise.",["s","sera","bottom-left, beside Seraphine's head","Then she's still a person. That's something.","Vậy bà ấy vẫn là người. Vậy cũng là điều tốt."]]]},
+ {L:"F2 LR3 F2",c:"brun elis",p:[
+  ["MEDIUM SHOT","BRUNHILD opens the ledger to the last page with the diagram.","Brunhild mở trang cuối có sơ đồ.",[]],
+  ["CLOSE-UP","Her finger stops on the violet abyss shaped like a sleeping woman.","Ngón tay nàng dừng ở vực tím hình người đàn bà đang ngủ.",[]],
+  ["CLOSE-UP","BRUNHILD's face goes pale; a memory of the Keeper walking down violet stairs.","Brunhild tái mặt; ký ức Người Giữ Lửa bước xuống cầu thang tím.",[]],
+  ["WIDE SHOT","BRUNHILD closes the ledger slowly, looking at the stone in the floor.","Brunhild chậm rãi gấp sổ, nhìn phiến đá dưới sàn.",["w","brun","bottom-right, beside Brunhild's mouth","Since year three hundred. Since she went down.","Từ năm ba trăm. Từ khi nàng ấy xuống đó."]]]},
+ {L:"F3 LR2 F2",c:"sera brun tsub",p:[
+  ["CLOSE-UP","SERAPHINE turning toward Brunhild.","Seraphine quay về phía Brunhild.",["s","sera","top-left, beside Seraphine's head","Since who went down, Brunhild?","Từ khi ai xuống đó, Brunhild?"]],
+  ["CLOSE-UP","BRUNHILD hesitating, a long silence.","Brunhild ngập ngừng, im lặng rất lâu.",[]],
+  ["CLOSE-UP","BRUNHILD looking away.","Brunhild quay mặt đi.",["s","brun","top-right, beside Brunhild's head","…Nobody. An old story.","…Không ai cả. Chuyện cũ thôi."]],
+  ["WIDE SHOT","TSUBAKI watches Brunhild, knowing she is lying, but says nothing.","Tsubaki nhìn Brunhild, biết nàng nói dối, nhưng im lặng.",["c","bottom-left corner","Brunhild still had not told her.","Brunhild vẫn chưa kể với cô ấy."]]]},
+ {L:"F2 LR2 F3",c:"brun tsub elis",p:[
+  ["MEDIUM SHOT","BRUNHILD stands, shouldering her greatsword.","Brunhild đứng dậy, vác đại kiếm.",["s","brun","top-left, beside Brunhild's head","We go down. We see this for ourselves.","Chúng ta xuống đó. Tận mắt xem."]],
+  ["CLOSE-UP","TSUBAKI grins and ties her red scarf tighter.","Tsubaki nhếch môi cười, thắt chặt khăn đỏ.",["s","tsub","top-right, beside Tsubaki's head","Finally. Something with a blade.","Cuối cùng. Có việc cho thanh kiếm."]],
+  ["CLOSE-UP","ELISE, frightened but determined, clutching her rosary.","Elise sợ hãi nhưng kiên quyết, nắm chặt tràng hạt.",["s","elis","bottom-left, beside Elise's head","I know the way. I'll guide you.","Con biết đường. Con sẽ dẫn đường."]],
+  ["WIDE SHOT","SERAPHINE alone by the fire, smiling bravely as the three prepare to leave.","Seraphine một mình bên lửa, cố mỉm cười khi ba người chuẩn bị đi.",["s","sera","top-right, beside Seraphine's head","I'll keep the fire. Come back warm.","Ta sẽ giữ lửa. Về cho ấm nhé."]]]},
+ {L:"F3 F2 F2",c:"orn selW",p:[
+  ["WIDE SHOT, deep catacombs, night","Far below, ORNISA kneels alone before the faceless angel statue, gloves off, grey hands clasped.","Sâu bên dưới, Ornisa quỳ một mình trước tượng thiên thần không mặt, tay xám chắp lại.",["c","top-left corner","Meanwhile, far below.","Trong lúc ấy, sâu bên dưới."]],
+  ["CLOSE-UP","ORNISA whispering, eyes closed.","Ornisa nhắm mắt thì thầm.",["w","orn","top-right, beside Ornisa's mouth","Seline… are you still listening?","Seline… người còn nghe ta không?"]],
+  ["CLOSE-UP","A single WHITE feather drifting down from the darkness above the statue.","Một chiếc lông vũ TRẮNG lặng lẽ rơi từ bóng tối phía trên bức tượng.",[]]]},
+ {L:"F4 F2",c:"selW",p:[
+  ["SPLASH, large panel","High in the shadows of the cathedral vault, barely visible: SELINE the white angel, sitting on a broken beam, wings folded, golden eyes looking down at Ornisa with infinite sorrow.","Cao trong bóng tối mái vòm: Seline, thiên thần trắng, ngồi trên xà gãy, cánh khép, đôi mắt vàng nhìn xuống Ornisa buồn vô hạn.",[]],
+  ["CLOSE-UP","SELINE's lips, a whisper no one hears.","Đôi môi Seline thì thầm, không ai nghe thấy.",["w","selW","top-right, beside Seline's mouth","Always. Even when you stop.","Luôn luôn. Kể cả khi ngươi thôi cầu nguyện."]]]},
+ {L:"F3 F2 F2",c:"hand sera brun",p:[
+  ["WIDE SHOT, present day","Back in the present: BRUNHILD stops talking, staring into the fire; SERAPHINE beside her.","Trở lại hiện tại: Brunhild ngừng kể, nhìn vào lửa; Seraphine bên cạnh.",[]],
+  ["CLOSE-UP","SERAPHINE turns toward the viewer.","Seraphine quay về phía người chơi.",["s","sera","top-left, beside Seraphine's head","Elise still prays, you know. To no one in particular.","Ngươi biết không, Elise vẫn cầu nguyện. Không cho ai cả."]],
+  ["CLOSE-UP","The gloved hand of the viewer resting on the floor; under the cracked stone, the violet light pulses once.","Bàn tay đeo găng đặt trên sàn; dưới phiến đá nứt, ánh tím đập lên một nhịp.",["c","bottom-right corner","Something below was listening.","Có thứ gì dưới đó vẫn đang lắng nghe."]]]},
+ ]},
+
+// ================= CHƯƠNG 8 =================
+{id:"c08",s:2,no:8,n:{vi:"Cuốn Sổ Hiến Tế",en:"The Ledger of Offerings"},u:{seen:"ornisa"},
+ sum:{vi:"Brunhild, Tsubaki và Elise xuống hầm mộ. Ở tầng sâu nhất, Kẻ Đếm Linh Hồn vẫn đang đếm — và đằng sau một cánh cửa niêm phong, có người vẫn đang hát.",en:"Brunhild, Tsubaki and Elise descend into the catacombs. On the deepest level, the Soul-Counter is still counting — and behind a sealed door, someone is still singing."},
+ pages:[
+ {L:"F3 LR2 F2",c:"brun tsub elis",p:[
+  ["WIDE SHOT","A collapsed chapel in the ruined city; a stairway leads down into the dark. BRUNHILD, TSUBAKI and ELISE at its top, holding torches.","Một nhà nguyện đổ nát; cầu thang dẫn xuống bóng tối. Ba người đứng trên đầu cầu thang, cầm đuốc.",["c","top-left corner","Year 306. The Chapel of the Bell.","Năm 306. Nhà Nguyện Chuông."]],
+  ["CLOSE-UP","ELISE crossing herself out of habit, then stopping.","Elise theo thói quen làm dấu, rồi khựng lại.",["w","elis","top-left, beside Elise's mouth","…Old habit.","…Thói quen cũ."]],
+  ["CLOSE-UP","TSUBAKI gently puts a hand on Elise's shoulder.","Tsubaki đặt tay lên vai Elise.",["s","tsub","top-right, beside Tsubaki's head","Keep the habit. Lose the fear.","Giữ thói quen. Bỏ nỗi sợ."]],
+  ["WIDE SHOT","The three descend the spiral stairs; warm candlelight rising from below with faint singing.","Ba người xuống cầu thang xoắn; ánh nến ấm và tiếng hát mờ vọng lên.",[]]]},
+ {L:"F2 LR3 F2",c:"brun tsub elis cult",p:[
+  ["WIDE SHOT","The upper catacombs: endless corridors of skulls and candles; grey-robed faithful kneel in alcoves, singing softly.","Hầm mộ tầng trên: hành lang đầu lâu và nến bất tận; tín đồ áo xám quỳ trong hốc tường hát khẽ.",[]],
+  ["CLOSE-UP","An old faithful woman with a candle, eyes closed, lips moving.","Một bà lão tín đồ cầm nến, nhắm mắt, môi mấp máy.",[]],
+  ["CLOSE-UP","ELISE staring at her, recognition and pain.","Elise nhìn bà, nhận ra, đau đớn.",["w","elis","top-right, beside Elise's mouth","Sister Maud taught me my letters.","Sơ Maud dạy con biết chữ."]],
+  ["MEDIUM SHOT","BRUNHILD pulls Elise along gently, her hood up.","Brunhild nhẹ nhàng kéo Elise đi, kéo mũ trùm lên.",["s","brun","bottom-left, beside Brunhild's head","Not now. Keep your veil down.","Không phải lúc. Kéo khăn xuống."]]]},
+ {L:"F3 LR2 F2",c:"tsub elis brun",p:[
+  ["MEDIUM SHOT","TSUBAKI walks with one hand on her katana, looking at the ceiling where golden threads of light drift downward.","Tsubaki đi, tay đặt trên chuôi kiếm, nhìn lên trần nơi những sợi sáng vàng trôi xuống.",["s","tsub","top-right, beside Tsubaki's head","Their prayers… you can see them.","Lời cầu nguyện của họ… nhìn thấy được."]],
+  ["CLOSE-UP","A golden thread of light slips through a crack in the floor, downward.","Một sợi sáng vàng lách qua khe sàn, chảy xuống.",[]],
+  ["CLOSE-UP","ELISE following it with her eyes.","Elise dõi theo nó.",["s","elis","top-left, beside Elise's head","They all go the same way. Down.","Tất cả đều đi một đường. Xuống."]],
+  ["WIDE SHOT","BRUNHILD at a crossroads of tunnels, one stair going deeper, marked with the Church's flame seal.","Brunhild ở ngã ba đường hầm, một cầu thang dẫn sâu hơn, khắc dấu ngọn lửa của Giáo hội.",["s","brun","bottom-right, beside Brunhild's head","Then so do we.","Vậy ta cũng thế."]]]},
+ {L:"F2 LR3 F2",c:"brun tsub elis",p:[
+  ["WIDE SHOT","A black crow perched on a skull above the stair, watching them.","Một con quạ đen đậu trên đầu lâu phía trên cầu thang, nhìn họ.",[]],
+  ["CLOSE-UP","BRUNHILD's eyes narrow at the crow.","Brunhild nheo mắt nhìn con quạ.",["w","brun","top-left, beside Brunhild's mouth","Morrigan's.","Quạ của Morrigan."]],
+  ["CLOSE-UP","TSUBAKI already drawing.","Tsubaki đã rút kiếm.",[]],
+  ["MEDIUM SHOT","The crow flies away into the darkness before the blade arrives.","Con quạ bay vào bóng tối trước khi lưỡi kiếm tới.",["s","brun","bottom-right, beside Brunhild's head","Let it go. Keep your voice down. They steal sounds.","Kệ nó. Nói khẽ thôi. Chúng ăn cắp âm thanh."]]]},
+ {L:"F3 LR2 F2",c:"elis cnt",p:[
+  ["WIDE SHOT","The lower archive: tall shelves of black ledgers in a vast, cold hall lit by green candles.","Kho lưu trữ tầng dưới: kệ cao chất đầy sổ đen, nến xanh lạnh lẽo.",["c","top-left corner","The lower archive. Where Elise found the ledger.","Kho tầng dưới. Nơi Elise tìm thấy cuốn sổ."]],
+  ["MEDIUM SHOT","At the central desk, THE SOUL-COUNTER writes without stopping, bone stylus scratching.","Ở bàn giữa, Kẻ Đếm Linh Hồn viết không ngừng, bút xương sột soạt.",[]],
+  ["CLOSE-UP","Her glowing green eyes do not look up.","Đôi mắt xanh phát sáng không ngẩng lên.",["s","cnt","top-right, beside the Counter's head","Three visitors. Two living. One… excommunicated.","Ba vị khách. Hai người sống. Một… kẻ bị trục xuất."]],
+  ["CLOSE-UP","ELISE stepping forward, ledger in her arms.","Elise bước lên, ôm cuốn sổ.",["s","elis","bottom-left, beside Elise's head","You wrote this, Sister. Didn't you?","Chị viết cuốn này, phải không?"]]]},
+ {L:"F2 LR3 F2",c:"cnt elis",p:[
+  ["MEDIUM SHOT","THE SOUL-COUNTER finally stops writing and looks up, her face calm and very tired.","Kẻ Đếm Linh Hồn cuối cùng ngừng bút, ngẩng lên, gương mặt bình thản và rất mệt.",["s","cnt","top-left, beside the Counter's head","I write all of them. Someone must.","Ta viết tất cả. Phải có ai đó viết."]],
+  ["CLOSE-UP","Her bone stylus tapping the open ledger.","Bút xương gõ lên cuốn sổ đang mở.",[]],
+  ["CLOSE-UP","ELISE trembling.","Elise run rẩy.",["s","elis","top-right, beside Elise's head","Then you know where the prayers go.","Vậy chị biết lời cầu nguyện đi đâu."]],
+  ["WIDE SHOT","THE SOUL-COUNTER rises; her shadow on the shelves is far too tall.","Kẻ Đếm đứng lên; bóng nàng trên kệ sách cao quá mức.",["s","cnt","bottom-left, beside the Counter's head","Down. To someone who dreams of a world where no one burns.","Xuống dưới. Tới một người mơ về thế giới không ai phải cháy."]]]},
+ {L:"F3 LR2 F2",c:"cnt brun",p:[
+  ["CLOSE-UP","BRUNHILD stiffening at those words.","Brunhild cứng người trước câu nói ấy.",[]],
+  ["CLOSE-UP","THE SOUL-COUNTER turning a page; a column of numbers that grows larger after a certain line.","Kẻ Đếm lật trang; một cột số tăng vọt sau một dòng nhất định.",["s","cnt","top-right, beside the Counter's head","Before year three hundred, the prayers simply vanished.","Trước năm ba trăm, lời cầu nguyện chỉ đơn giản biến mất."]],
+  ["CLOSE-UP","Her finger on the line marked '300'.","Ngón tay nàng đặt lên dòng ghi «300».",["s","cnt","top-left, beside the Counter's head","After it, something began to drink them.","Sau đó, có thứ bắt đầu uống chúng."]],
+  ["MEDIUM SHOT","BRUNHILD's fist clenched at her side.","Nắm tay Brunhild siết chặt.",["w","brun","bottom-right, beside Brunhild's mouth","…Since she went down.","…Từ khi nàng ấy xuống đó."]]]},
+ {L:"F2 LR3 F2",c:"tsub cnt elis",p:[
+  ["MEDIUM SHOT","TSUBAKI steps forward, angry.","Tsubaki bước lên, giận dữ.",["s","tsub","top-left, beside Tsubaki's head","And you just keep counting?","Còn ngươi cứ thế mà đếm?"]],
+  ["CLOSE-UP","THE SOUL-COUNTER with an empty smile.","Kẻ Đếm cười trống rỗng.",["s","cnt","top-right, beside the Counter's head","Her Grace ordered it. Counting is my prayer.","Đức Giám Mục ra lệnh. Đếm là lời cầu nguyện của ta."]],
+  ["CLOSE-UP","On her desk, the last page of her current ledger: a final total crossed out and rewritten in red ink.","Trên bàn, trang cuối cuốn sổ đang viết: con số tổng bị gạch đi, viết lại bằng mực đỏ.",[]],
+  ["WIDE SHOT","ELISE noticing the red number.","Elise để ý con số đỏ.",["s","elis","bottom-left, beside Elise's head","Why is the last number crossed out?","Sao con số cuối bị gạch đi?"]]]},
+ {L:"F3 F2 F2",c:"cnt",p:[
+  ["CLOSE-UP","THE SOUL-COUNTER's hand covering the red number.","Bàn tay Kẻ Đếm che con số đỏ.",[]],
+  ["CLOSE-UP","Her calm face cracking for the first time, lips trembling.","Gương mặt bình thản lần đầu nứt vỡ, môi run.",["s","cnt","top-right, beside the Counter's head","Because they were still alive when she sealed the door.","Vì họ vẫn còn sống khi người niêm phong cánh cửa."]],
+  ["WIDE SHOT","Silence in the archive; candles flicker.","Kho lưu trữ im lặng; nến chập chờn.",["c","bottom-left corner","One hundred and twelve names. Written in red.","Một trăm mười hai cái tên. Viết bằng mực đỏ."]]]},
+ {L:"F2 LR3 F2",c:"brun tsub elis",p:[
+  ["WIDE SHOT","A long descending tunnel; the candles grow fewer; violet mist creeps across the floor.","Đường hầm dốc dài; nến thưa dần; sương tím bò trên nền.",["c","top-left corner","The lowest level. Where the Church does not go.","Tầng thấp nhất. Nơi Giáo hội không tới."]],
+  ["CLOSE-UP","ELISE shivering, rosary clicking in her fingers.","Elise run lẩy bẩy, tràng hạt lách cách trong tay.",[]],
+  ["CLOSE-UP","TSUBAKI walking close beside her, shoulder to shoulder.","Tsubaki đi sát bên, vai kề vai.",["s","tsub","top-right, beside Tsubaki's head","Count with me. One, two…","Đếm cùng ta. Một, hai…"]],
+  ["MEDIUM SHOT","ELISE whispering numbers, calmer.","Elise thì thầm đếm, bình tĩnh lại.",["w","elis","bottom-left, beside Elise's mouth","…three, four.","…ba, bốn."]]]},
+ {L:"F3 LR2 F2",c:"brun tsub elis",p:[
+  ["SPLASH-LIKE WIDE SHOT","A colossal stone door at the end of the tunnel, bound with iron chains and the glowing flame seal of Ornis.","Một cánh cửa đá khổng lồ cuối đường hầm, quấn xích sắt và dấu niêm ngọn lửa Ornis phát sáng.",[]],
+  ["CLOSE-UP","Hundreds of tiny scratch marks on the inside edge of the door frame.","Hàng trăm vết cào nhỏ ở mép trong khung cửa.",[]],
+  ["CLOSE-UP","ELISE pressing her ear to the stone.","Elise áp tai vào đá.",[]],
+  ["MEDIUM SHOT","ELISE pulling back, horrified.","Elise lùi lại, kinh hãi.",["s","elis","bottom-left, beside Elise's head","They're singing. Behind the door. They're still singing.","Họ đang hát. Sau cánh cửa. Họ vẫn đang hát."]]]},
+ {L:"F2 LR3 F2",c:"brun tsub",p:[
+  ["MEDIUM SHOT","BRUNHILD and TSUBAKI exchange a look.","Brunhild và Tsubaki nhìn nhau.",[]],
+  ["CLOSE-UP","TSUBAKI's hand on her katana.","Tay Tsubaki đặt lên chuôi kiếm.",["s","tsub","top-left, beside Tsubaki's head","I can cut the chains.","Ta chém được xích."]],
+  ["CLOSE-UP","BRUNHILD's hand stopping hers.","Tay Brunhild ngăn lại.",["s","brun","top-right, beside Brunhild's head","Listen first. That isn't a living song.","Nghe đã. Đó không phải tiếng hát của người sống."]],
+  ["WIDE SHOT","Through the cracks of the door, pale ghostly figures can be seen floating, mouths open, hair covering their eyes.","Qua khe cửa thấp thoáng những bóng ma trắng lơ lửng, miệng mở, tóc che mắt.",[]]]},
+ {L:"F3 LR2 F2",c:"elis",p:[
+  ["CLOSE-UP","ELISE listening, eyes widening as she makes out the words.","Elise lắng nghe, mắt mở to khi nghe rõ lời.",[]],
+  ["CLOSE-UP","The ghostly wailing drawn as faint ribbons of sound with one word repeated.","Tiếng khóc ma vẽ thành những dải âm mờ lặp lại một chữ.",[]],
+  ["CLOSE-UP","ELISE whispering it.","Elise thì thầm theo.",["w","elis","top-right, beside Elise's mouth","Ornisa. Ornisa. Ornisa.","Ornisa. Ornisa. Ornisa."]],
+  ["WIDE SHOT","ELISE sinks to her knees before the door.","Elise khuỵu xuống trước cánh cửa.",["c","bottom-right corner","They weren't singing hymns. They were calling her name.","Họ không hát thánh ca. Họ đang gọi tên bà ấy."]]]},
+ {L:"F2 LR3 F2",c:"orn brun tsub elis",p:[
+  ["WIDE SHOT","A soft pale-green light fills the tunnel from behind them. ORNISA stands there with her staff, alone.","Ánh xanh nhạt tràn vào đường hầm phía sau họ. Ornisa đứng đó với quyền trượng, một mình.",["s","orn","top-left, beside Ornisa's head","You should not have brought her back here.","Các người không nên đưa con bé về đây."]],
+  ["CLOSE-UP","TSUBAKI turning, blade half drawn.","Tsubaki quay lại, kiếm rút nửa chừng.",[]],
+  ["CLOSE-UP","BRUNHILD stepping in front of Elise like a wall.","Brunhild bước lên chắn trước Elise như một bức tường.",[]],
+  ["MEDIUM SHOT","ORNISA's eyes on Brunhild's wolf emblem.","Ornisa nhìn huy hiệu sói của Brunhild.",["s","orn","bottom-right, beside Ornisa's head","A Wolf Guard. I thought you were all ash.","Cận Vệ Sói. Ta tưởng các ngươi đều thành tro cả rồi."]]]},
+ {L:"F3 LR2 F2",c:"brun orn",p:[
+  ["MEDIUM SHOT","BRUNHILD levels her greatsword at Ornisa.","Brunhild chĩa đại kiếm về phía Ornisa.",["s","brun","top-left, beside Brunhild's head","One hundred and twelve people. Behind your door.","Một trăm mười hai người. Sau cánh cửa của ngươi."]],
+  ["CLOSE-UP","ORNISA closes her eyes.","Ornisa nhắm mắt.",["s","orn","top-right, beside Ornisa's head","The violet mist rose through these halls. It made people dream.","Sương tím dâng qua các sảnh này. Nó khiến người ta mơ."]],
+  ["CLOSE-UP","ORNISA's eyes open, hard.","Ornisa mở mắt, cứng rắn.",["s","orn","top-left, beside Ornisa's head","Those who dreamed stopped praying for the Flame.","Ai đã mơ thì thôi cầu nguyện cho Ngọn Lửa."]],
+  ["WIDE SHOT","ORNISA grips her staff; behind her, the green flame flickers.","Ornisa siết quyền trượng; ngọn lửa xanh chập chờn.",["s","orn","bottom-right, beside Ornisa's head","I closed one door to save a thousand.","Ta đóng một cánh cửa để cứu một nghìn người."]]]},
+ {L:"F2 LR3 F2",c:"elis orn",p:[
+  ["MEDIUM SHOT","ELISE stands up, tears streaming, facing Ornisa.","Elise đứng dậy, nước mắt ròng ròng, đối mặt Ornisa.",["s","elis","top-left, beside Elise's head","You taught us every name. Do you remember theirs?","Người dạy bọn con nhớ từng cái tên. Người có nhớ tên họ không?"]],
+  ["CLOSE-UP","ORNISA flinches as if struck.","Ornisa giật mình như bị đánh.",[]],
+  ["CLOSE-UP","ORNISA's gloved hand trembling on the staff.","Bàn tay đeo găng run trên quyền trượng.",[]],
+  ["WIDE SHOT","ORNISA bowing her head; the green flame dims.","Ornisa cúi đầu; ngọn lửa xanh lụi bớt.",["w","orn","bottom-right, beside Ornisa's mouth","…Every single one.","…Từng người một."]]]},
+ {L:"F3 LR2 F2",c:"orn cult",p:[
+  ["WIDE SHOT","A bell rings above; dozens of hooded faithful with candles appear at the end of the tunnel, behind the bishop.","Chuông vang trên cao; hàng chục tín đồ trùm mũ cầm nến xuất hiện cuối hầm, sau lưng giám mục.",[]],
+  ["CLOSE-UP","A faithful man pointing at Elise.","Một tín đồ chỉ vào Elise.",["s","cult","top-right, beside the man's head","The heretic! She led outsiders to the Sealed Door!","Kẻ dị giáo! Nó dẫn người ngoài tới Cửa Niêm!"]],
+  ["CLOSE-UP","ORNISA raising one hand, but the crowd surges past her.","Ornisa giơ tay, nhưng đám đông tràn qua bà.",[]],
+  ["MEDIUM SHOT","TSUBAKI draws fully and plants herself in the narrow tunnel.","Tsubaki rút hẳn kiếm, đứng chắn giữa đường hầm hẹp.",["s","tsub","bottom-left, beside Tsubaki's head","A sword is for protecting. Stay behind me.","Kiếm là để bảo vệ. Đứng sau ta."]]]},
+ {L:"F2 LR3 F2",c:"tsub cult",p:[
+  ["WIDE SHOT, dynamic","TSUBAKI moves through the crowd, striking only candles and staffs, never people; candle flames scatter like fireflies.","Tsubaki lướt qua đám đông, chỉ chém nến và gậy, không chém người; lửa nến tung như đom đóm.",[]],
+  ["CLOSE-UP","A candle cut cleanly in half, the flame still burning on the falling top.","Một cây nến bị chém đôi gọn ghẽ, ngọn lửa vẫn cháy trên nửa đang rơi.",[]],
+  ["CLOSE-UP","The faithful stepping back, afraid, in the sudden darkness.","Tín đồ lùi lại sợ hãi trong bóng tối bất chợt.",[]],
+  ["MEDIUM SHOT","TSUBAKI standing in the dark, blade lowered, breathing calmly.","Tsubaki đứng trong bóng tối, hạ kiếm, thở đều.",["s","tsub","bottom-right, beside Tsubaki's head","No one dies tonight. Not on my blade.","Đêm nay không ai chết. Không trên lưỡi kiếm của ta."]]]},
+ {L:"F3 LR2 F2",c:"brun elis orn",p:[
+  ["MEDIUM SHOT","BRUNHILD lifts ELISE onto her back.","Brunhild cõng Elise lên lưng.",["s","brun","top-left, beside Brunhild's head","We're leaving. Hold on.","Ta đi. Bám chắc vào."]],
+  ["CLOSE-UP","ELISE looking back over Brunhild's shoulder at Ornisa.","Elise ngoái qua vai Brunhild nhìn Ornisa.",[]],
+  ["CLOSE-UP","ORNISA standing still in the dark tunnel, not stopping them.","Ornisa đứng yên trong đường hầm tối, không ngăn họ.",["w","orn","top-right, beside Ornisa's mouth","Go. Before I remember my duty.","Đi đi. Trước khi ta nhớ ra bổn phận."]],
+  ["WIDE SHOT","The three escape up the stairs; behind them, Ornisa alone before the singing door.","Ba người chạy lên cầu thang; phía sau, Ornisa một mình trước cánh cửa đang hát.",[]]]},
+ {L:"F2 LR3 F2",c:"orn",p:[
+  ["WIDE SHOT","ORNISA kneels before the sealed door, presses her forehead to the cold stone.","Ornisa quỳ trước cánh cửa niêm phong, áp trán vào đá lạnh.",[]],
+  ["CLOSE-UP","She removes one glove; her grey hand touches the scratch marks.","Bà tháo một chiếc găng; bàn tay xám chạm những vết cào.",[]],
+  ["CLOSE-UP","Her lips moving, whispering names.","Môi bà mấp máy, thì thầm những cái tên.",["w","orn","top-right, beside Ornisa's mouth","Brother Aldo. Sister Wren. Little Tam…","Thầy Aldo. Sơ Wren. Bé Tam…"]],
+  ["WIDE SHOT","The singing behind the door softens, as if listening.","Tiếng hát sau cửa dịu xuống, như đang lắng nghe.",["c","bottom-left corner","She knew every name. That was her punishment.","Bà nhớ từng cái tên. Đó là hình phạt của bà."]]]},
+ {L:"F3 F2 F2",c:"brun tsub elis",p:[
+  ["WIDE SHOT","Dawn. The three emerge from the chapel ruins into falling ash, exhausted.","Bình minh. Ba người thoát ra khỏi nhà nguyện đổ nát, giữa tro rơi, kiệt sức.",[]],
+  ["CLOSE-UP","ELISE clutching the ledger and the Counter's red-ink page, torn out.","Elise ôm cuốn sổ và trang mực đỏ của Kẻ Đếm, đã xé ra.",["s","elis","top-left, beside Elise's head","I took it. Someone has to remember them outside.","Con đã lấy nó. Phải có ai đó nhớ họ ở bên ngoài."]],
+  ["MEDIUM SHOT","BRUNHILD puts a big hand on Elise's veiled head.","Brunhild đặt bàn tay lớn lên đầu Elise.",["s","brun","bottom-right, beside Brunhild's head","Then you're one of us now. We keep names.","Vậy ngươi là người của bọn ta rồi. Bọn ta giữ tên."]]]},
+ {L:"F4 F2",c:"morr",p:[
+  ["SPLASH, large panel","Atop the Crow Tower against a red moon, MORRIGAN sits among her crows; one crow returns and opens its beak, letting out a faint glowing sound-shape: the word 'Ornisa'.","Trên đỉnh Tháp Quạ dưới trăng đỏ, Morrigan ngồi giữa bầy quạ; một con quay về, há mỏ thả ra một âm thanh phát sáng: chữ «Ornisa».",[]],
+  ["CLOSE-UP","MORRIGAN smiling thinly, writing in her ledger.","Morrigan mỉm cười mỏng, viết vào sổ.",["s","morr","top-left, beside Morrigan's head","A bishop who keeps names too. How interesting.","Một giám mục cũng giữ tên. Thú vị thật."]]]},
+ ]},
+
+// ================= CHƯƠNG 9 =================
+{id:"c09",s:2,no:9,n:{vi:"Lời Thú Tội",en:"The Confession"},u:{seen:"seline"},
+ sum:{vi:"Một trăm năm mươi năm trước, một tập sinh tên Ornisa cầu nguyện mỗi đêm — và một thiên thần đã trả lời. Năm 307, lời cầu nguyện cuối cùng của nàng dừng lại.",en:"A hundred and fifty years ago, a novice named Ornisa prayed every night — and an angel answered. In year 307, her last prayer stopped."},
+ pages:[
+ {L:"F3 LR2 F2",c:"ornY",p:[
+  ["WIDE SHOT, flashback colors, warm","The catacomb cathedral long ago, brighter and cleaner, full of golden candlelight; a young novice sweeping alone at night.","Thánh đường hầm mộ thuở xưa, sáng sủa hơn; một tập sinh trẻ quét dọn một mình trong đêm.",["c","top-left corner","Year one hundred and fifty-four.","Năm thứ một trăm năm mươi tư."]],
+  ["MEDIUM SHOT","YOUNG ORNISA puts down her broom and kneels before the angel statue, whose face is still intact and beautiful.","Ornisa trẻ đặt chổi xuống, quỳ trước tượng thiên thần, gương mặt tượng còn nguyên vẹn, xinh đẹp.",[]],
+  ["CLOSE-UP","YOUNG ORNISA praying, eyes closed, smiling.","Ornisa trẻ cầu nguyện, nhắm mắt, mỉm cười.",["w","ornY","top-right, beside Ornisa's mouth","I need not be heard. Only that You be warm.","Con không cần được nghe thấy. Chỉ cần Người được ấm."]],
+  ["CLOSE-UP","The name carved at the foot of the statue: SELINE.","Cái tên khắc dưới chân tượng: SELINE.",[]]]},
+ {L:"F2 LR3 F2",c:"ornY selW",p:[
+  ["WIDE SHOT","A soft white glow descends from the dark vault; ORNISA opens her eyes.","Ánh trắng dịu dàng hạ xuống từ mái vòm tối; Ornisa mở mắt.",[]],
+  ["CLOSE-UP","YOUNG ORNISA stunned, broom forgotten.","Ornisa trẻ sững sờ.",[]],
+  ["CLOSE-UP","SELINE, the white angel, landing lightly on the statue's pedestal, wings spread.","Seline, thiên thần trắng, nhẹ nhàng đáp xuống bệ tượng, cánh dang rộng.",["s","selW","top-right, beside Seline's head","You pray as if you mean it. That is rare.","Ngươi cầu nguyện như thể thật lòng. Hiếm lắm."]],
+  ["MEDIUM SHOT","YOUNG ORNISA bowing so low her forehead touches the floor.","Ornisa trẻ cúi rạp, trán chạm đất.",["s","ornY","bottom-left, beside Ornisa's head","You're real… You're really real.","Người có thật… Người thật sự có thật."]]]},
+ {L:"F3 LR2 F2",c:"selW ornY",p:[
+  ["MEDIUM SHOT","SELINE sits on the pedestal's edge, wings folded, like a curious girl.","Seline ngồi mép bệ, cánh khép, như một cô gái tò mò.",["s","selW","top-left, beside Seline's head","I guard the prayers of this cathedral. I hear every one.","Ta canh giữ lời cầu nguyện của thánh đường này. Ta nghe từng lời."]],
+  ["CLOSE-UP","YOUNG ORNISA, eyes shining.","Ornisa trẻ, mắt long lanh.",["s","ornY","top-right, beside Ornisa's head","Do they reach the Flame?","Chúng có tới được Ngọn Lửa không?"]],
+  ["CLOSE-UP","SELINE's smile fading slightly.","Nụ cười Seline nhạt đi đôi chút.",["s","selW","top-left, beside Seline's head","…They reach me. Is that not enough?","…Chúng tới chỗ ta. Như vậy chưa đủ sao?"]],
+  ["WIDE SHOT","The two of them sitting together in the empty cathedral, candles glowing.","Hai người ngồi cạnh nhau trong thánh đường vắng, nến lung linh.",["c","bottom-right corner","Every night after that, Ornisa came to pray. Seline always came to listen.","Từ đó, đêm nào Ornisa cũng tới cầu nguyện. Seline đêm nào cũng tới lắng nghe."]]]},
+ {L:"F2 LR3 F2",c:"ornY selW",p:[
+  ["MEDIUM SHOT, montage","YOUNG ORNISA reading hymns aloud to Seline, who leans her chin on her hand.","Ornisa đọc thánh ca cho Seline nghe, Seline chống cằm.",[]],
+  ["CLOSE-UP","SELINE teaching Ornisa to hum the Seventh Hymn in harmony.","Seline dạy Ornisa hát bè Thánh Ca Thứ Bảy.",[]],
+  ["CLOSE-UP","YOUNG ORNISA laughing, a white feather tucked behind her ear.","Ornisa cười, một chiếc lông trắng cài sau tai.",[]],
+  ["WIDE SHOT","ORNISA receiving the white robe of a priestess before the congregation, Seline watching unseen from the vault.","Ornisa nhận áo trắng tư tế trước giáo đoàn, Seline vô hình dõi theo từ mái vòm.",["c","bottom-left corner","She rose quickly. The faithful said she glowed when she prayed.","Nàng thăng tiến rất nhanh. Tín đồ bảo khi nàng cầu nguyện, người nàng toả sáng."]]]},
+ {L:"F3 F2 F2",c:"orn selW",p:[
+  ["WIDE SHOT","Years later: ORNISA anointed bishop, the golden mitre placed on her head; her staff blazing with a pure golden flame.","Nhiều năm sau: Ornisa được tấn phong giám mục, đội mũ mitre vàng; quyền trượng bừng ngọn lửa vàng tinh khiết.",["c","top-left corner","Year one hundred and eighty. The Flame's blessing kept bishops young.","Năm một trăm tám mươi. Phúc lành của Ngọn Lửa giữ các giám mục trẻ mãi."]],
+  ["CLOSE-UP","SELINE smiling proudly from the shadows.","Seline mỉm cười tự hào trong bóng tối.",[]],
+  ["CLOSE-UP","ORNISA glancing up toward her, a tiny secret smile.","Ornisa liếc lên, một nụ cười bí mật.",["w","orn","top-right, beside Ornisa's mouth","This is for both of us.","Cái này là cho cả hai ta."]]]},
+ {L:"F2 LR3 F2",c:"orn",p:[
+  ["WIDE SHOT","Year three hundred: the catacombs suddenly dimmer; candles gutter; faithful look up uneasily.","Năm ba trăm: hầm mộ bỗng tối đi; nến lụi; tín đồ bất an ngước nhìn.",["c","top-left corner","Year three hundred. Up above, an Ashen One burned. The sky turned to ash.","Năm ba trăm. Trên kia, một Kẻ Tro Tàn tự thiêu. Bầu trời hoá tro."]],
+  ["CLOSE-UP","ORNISA's staff flame flickering from gold to faint green.","Ngọn lửa trên quyền trượng chập chờn, từ vàng sang xanh nhạt.",[]],
+  ["CLOSE-UP","ORNISA looking at her own hand; a grey spot spreading at the fingertip.","Ornisa nhìn bàn tay mình; một đốm xám lan ở đầu ngón.",[]],
+  ["WIDE SHOT","Golden threads of prayer bending in the air, curving downward through the floor for the first time.","Những sợi cầu nguyện vàng uốn cong giữa không trung, lần đầu chảy xuống qua nền đá.",["c","bottom-right corner","And something far below opened its mouth.","Và một thứ gì đó tít dưới sâu há miệng."]]]},
+ {L:"F3 LR2 F2",c:"orn cnt",p:[
+  ["MEDIUM SHOT","The SOUL-COUNTER (her hair still dark-grey) presenting an open ledger to ORNISA in the archive.","Kẻ Đếm Linh Hồn (tóc còn xám đen) trình cuốn sổ mở cho Ornisa trong kho.",["s","cnt","top-left, beside the Counter's head","They flow down now, Your Grace. All of them.","Giờ chúng chảy xuống dưới, thưa người. Tất cả."]],
+  ["CLOSE-UP","ORNISA reading the diagram, face pale.","Ornisa đọc sơ đồ, mặt tái nhợt.",[]],
+  ["CLOSE-UP","ORNISA closing the ledger very gently.","Ornisa gấp cuốn sổ thật khẽ.",["s","orn","top-right, beside Ornisa's head","Keep counting. Tell no one.","Cứ đếm tiếp. Đừng nói với ai."]],
+  ["WIDE SHOT","ORNISA walking away through the archive, her shadow long.","Ornisa bước đi qua kho lưu trữ, bóng đổ dài.",["c","bottom-left corner","That was the first lie. The rest came easily.","Đó là lời nói dối đầu tiên. Những lời sau đến dễ dàng."]]]},
+ {L:"F2 LR3 F2",c:"orn selW",p:[
+  ["WIDE SHOT","Night: ORNISA kneeling before Seline's statue, but not praying; staring at the floor.","Đêm: Ornisa quỳ trước tượng Seline, nhưng không cầu nguyện; nhìn chằm chằm xuống sàn.",[]],
+  ["CLOSE-UP","SELINE descending, worried.","Seline hạ xuống, lo lắng.",["s","selW","top-left, beside Seline's head","You haven't prayed in three nights.","Ba đêm rồi ngươi không cầu nguyện."]],
+  ["CLOSE-UP","ORNISA without looking up.","Ornisa không ngẩng lên.",["s","orn","top-right, beside Ornisa's head","Did you know? That they never reached the Flame?","Người có biết không? Rằng chúng chưa từng tới Ngọn Lửa?"]],
+  ["MEDIUM SHOT","SELINE's wings drooping.","Đôi cánh Seline rũ xuống.",["s","selW","bottom-left, beside Seline's head","I knew they reached me. I never asked further.","Ta biết chúng tới được chỗ ta. Ta chưa từng hỏi thêm."]]]},
+ {L:"F3 LR2 F2",c:"orn selW",p:[
+  ["MEDIUM SHOT","ORNISA standing, voice shaking with anger and grief.","Ornisa đứng dậy, giọng run vì giận và đau.",["s","orn","top-left, beside Ornisa's head","A thousand people pray here every day. For what?","Mỗi ngày một nghìn người cầu nguyện ở đây. Để làm gì?"]],
+  ["CLOSE-UP","SELINE reaching out to her.","Seline đưa tay về phía nàng.",["s","selW","top-right, beside Seline's head","For each other. For warmth. Isn't that why you prayed?","Cho nhau. Cho hơi ấm. Chẳng phải vì thế mà ngươi cầu nguyện sao?"]],
+  ["CLOSE-UP","ORNISA stepping back from Seline's hand.","Ornisa lùi lại khỏi bàn tay Seline.",[]],
+  ["WIDE SHOT","ORNISA walking out of the cathedral; Seline alone on the pedestal.","Ornisa bước ra khỏi thánh đường; Seline một mình trên bệ tượng.",["c","bottom-right corner","She still led the hymns. She simply stopped meaning them.","Bà vẫn dẫn thánh ca. Chỉ là thôi không còn thật lòng."]]]},
+ {L:"F2 LR3 F2",c:"orn cult",p:[
+  ["WIDE SHOT","Year 305: violet mist seeping up through the lowest halls; faithful sleeping where they kneel, smiling in their dreams.","Năm 305: sương tím rỉ lên các sảnh thấp nhất; tín đồ ngủ gục nơi họ quỳ, mỉm cười trong mơ.",["c","top-left corner","Year three hundred and five. The dream began to rise.","Năm ba trăm lẻ năm. Giấc mơ bắt đầu dâng lên."]],
+  ["CLOSE-UP","A sleeping faithful whispering in her sleep.","Một tín đồ thì thầm trong mơ.",["w","cult","top-right, beside the sleeper's mouth","She says no one has to burn…","Nàng ấy nói không ai phải cháy nữa…"]],
+  ["CLOSE-UP","ORNISA watching from the stairs, terrified.","Ornisa nhìn từ cầu thang, kinh hãi.",[]],
+  ["MEDIUM SHOT","ORNISA ordering stonemasons to build the great door, chains piled beside them.","Ornisa ra lệnh thợ đá xây cánh cửa lớn, xích chất bên cạnh.",["s","orn","bottom-left, beside Ornisa's head","Seal it. Tonight.","Niêm phong nó. Ngay đêm nay."]]]},
+ {L:"F3 LR2 F2",c:"orn",p:[
+  ["WIDE SHOT","The great door closing; through the narrowing gap, sleeping faithful still inside, unaware.","Cánh cửa lớn khép lại; qua khe hẹp dần, những tín đồ đang ngủ vẫn ở bên trong, không hay biết.",[]],
+  ["CLOSE-UP","ORNISA's hand on the stone, hesitating.","Bàn tay Ornisa đặt trên đá, ngập ngừng.",[]],
+  ["CLOSE-UP","A small blanket and a wooden toy lying near the gap, inside the door.","Một tấm chăn nhỏ và món đồ chơi gỗ nằm gần khe cửa, phía bên trong.",[]],
+  ["MEDIUM SHOT","ORNISA pressing her seal into the stone; pale-green light; her face turned away.","Ornisa ấn dấu niêm lên đá; ánh xanh nhạt; bà quay mặt đi.",["w","orn","bottom-right, beside Ornisa's mouth","Forgive me. I'll remember you.","Hãy tha thứ cho ta. Ta sẽ nhớ các con."]]]},
+ {L:"F2 LR3 F2",c:"orn selW",p:[
+  ["WIDE SHOT, present of the season, year 307","Months after Elise's escape. The cathedral is darker; ORNISA, older-looking, comes to Seline's statue at night.","Vài tháng sau khi Elise trốn thoát. Thánh đường tối hơn; Ornisa, già đi, đến bên tượng Seline lúc đêm.",["c","top-left corner","Year three hundred and seven.","Năm ba trăm lẻ bảy."]],
+  ["CLOSE-UP","ORNISA removing both gloves; her hands are grey up to the elbow.","Ornisa tháo cả hai găng; tay xám tới khuỷu.",[]],
+  ["CLOSE-UP","She kneels for the first time in years.","Bà quỳ xuống lần đầu sau nhiều năm.",[]],
+  ["MEDIUM SHOT","SELINE descends silently and sits before her, as on the first night.","Seline lặng lẽ hạ xuống ngồi trước bà, như đêm đầu tiên.",["s","selW","bottom-right, beside Seline's head","You came back.","Ngươi đã quay lại."]]]},
+ {L:"F3 LR2 F2",c:"orn selW",p:[
+  ["CLOSE-UP","ORNISA's face, tears without sound.","Gương mặt Ornisa, nước mắt lặng lẽ.",["s","orn","top-left, beside Ornisa's head","I'm not here to pray. I'm here to confess.","Ta không đến để cầu nguyện. Ta đến để thú tội."]],
+  ["CLOSE-UP","SELINE nodding slowly.","Seline chậm rãi gật đầu.",[]],
+  ["CLOSE-UP","ORNISA speaking.","Ornisa nói.",["s","orn","top-left, beside Ornisa's head","I lied to a thousand people. I sealed a hundred and twelve in the dark.","Ta đã lừa một nghìn người. Ta đã nhốt một trăm mười hai người trong bóng tối."]],
+  ["CLOSE-UP","ORNISA continuing, voice breaking.","Ornisa nói tiếp, giọng vỡ ra.",["s","orn","bottom-right, beside Ornisa's head","And I burned the only daughter who told me the truth.","Và ta đã đốt đứa con gái duy nhất nói thật với ta."]]]},
+ {L:"F2 LR3 F2",c:"orn selW",p:[
+  ["MEDIUM SHOT","SELINE leaning forward, gentle.","Seline nghiêng người tới, dịu dàng.",["s","selW","top-left, beside Seline's head","Then pray once more. For them. I will carry it.","Vậy hãy cầu nguyện thêm một lần. Cho họ. Ta sẽ mang nó đi."]],
+  ["CLOSE-UP","ORNISA shaking her head slowly.","Ornisa chậm rãi lắc đầu.",[]],
+  ["CLOSE-UP","ORNISA looking up at Seline with empty eyes.","Ornisa ngước nhìn Seline bằng đôi mắt trống rỗng.",["s","orn","top-right, beside Ornisa's head","Carry it where? Down, to her?","Mang đi đâu? Xuống dưới, cho nàng ta?"]],
+  ["WIDE SHOT","ORNISA rising, putting her mitre back on.","Ornisa đứng dậy, đội lại mũ mitre.",["s","orn","bottom-left, beside Ornisa's head","No. This is my last prayer. And it is: no more.","Không. Đây là lời cầu nguyện cuối cùng của ta. Và nó là: thôi."]]]},
+ {L:"F4 F2",c:"selW selB",p:[
+  ["SPLASH, large panel","SELINE frozen on the pedestal as ORNISA turns away; from the tips of her white wings, blackness creeps inward like ink soaking into paper; her golden halo cracks.","Seline sững lại trên bệ khi Ornisa quay đi; từ mép đôi cánh trắng, màu đen loang vào như mực thấm giấy; vầng hào quang vàng nứt vỡ.",[]],
+  ["CLOSE-UP","SELINE's golden eyes, a single tear.","Đôi mắt vàng của Seline, một giọt lệ.",["w","selW","top-right, beside Seline's mouth","Ornisa… I can't hear you anymore.","Ornisa… ta không còn nghe thấy ngươi nữa."]]]},
+ {L:"F3 LR2 F2",c:"selB orn",p:[
+  ["WIDE SHOT","SELINE fallen: black wings, cracked halo, iron chains of the cathedral's bells wrapping her wrists as she sinks into the shadows of the vault.","Seline sa ngã: cánh đen, hào quang nứt, xích chuông thánh đường quấn cổ tay, nàng chìm vào bóng tối mái vòm.",[]],
+  ["CLOSE-UP","At the statue's foot, the carved name SELINE cracking and crumbling away.","Dưới chân tượng, cái tên SELINE khắc trên đá nứt và vỡ vụn.",[]],
+  ["CLOSE-UP","ORNISA, not looking back, walking away; her staff's flame turns fully sickly green.","Ornisa không ngoái lại, bước đi; ngọn lửa quyền trượng chuyển hẳn sang xanh bệnh hoạn.",[]],
+  ["MEDIUM SHOT","Grey rot spreading up Ornisa's neck to her jaw.","Vết thối xám lan lên cổ, lên hàm Ornisa.",["c","bottom-right corner","That night the angel fell. And the bishop began to rot.","Đêm ấy thiên thần sa ngã. Và giám mục bắt đầu thối rữa."]]]},
+ {L:"F2 LR3 F2",c:"elis sera",p:[
+  ["WIDE SHOT","Same night, the Last Bonfire. ELISE wakes suddenly, clutching her rosary.","Cùng đêm ấy, Đống Lửa Cuối Cùng. Elise bừng tỉnh, nắm chặt tràng hạt.",[]],
+  ["CLOSE-UP","ELISE's hand on her back where the seal is; it has gone cold.","Tay Elise đặt lên lưng nơi có dấu niêm; nó đã nguội lạnh.",["s","elis","top-left, beside Elise's head","The seal… it stopped burning.","Dấu niêm… nó thôi nóng rồi."]],
+  ["CLOSE-UP","SERAPHINE turning her blind face upward, listening.","Seraphine ngẩng gương mặt mù lên lắng nghe.",["s","sera","top-right, beside Seraphine's head","Something is crying. Very high. Very far.","Có thứ gì đang khóc. Rất cao. Rất xa."]],
+  ["MEDIUM SHOT","ELISE kneels by the fire and, after a moment, folds her hands.","Elise quỳ bên lửa, một lúc sau chắp tay lại.",[]]]},
+ {L:"F3 LR2 F2",c:"elis sera brun",p:[
+  ["CLOSE-UP","ELISE praying with closed eyes.","Elise nhắm mắt cầu nguyện.",["w","elis","top-left, beside Elise's mouth","I don't know who's listening anymore.","Con không biết còn ai đang nghe nữa."]],
+  ["CLOSE-UP","ELISE continuing.","Elise cầu nguyện tiếp.",["w","elis","top-right, beside Elise's mouth","So I'll pray for whoever is lonely tonight.","Vậy con xin cầu cho ai đang cô đơn đêm nay."]],
+  ["CLOSE-UP","BRUNHILD in the doorway, listening, softening.","Brunhild ở cửa, lắng nghe, ánh mắt dịu đi.",[]],
+  ["WIDE SHOT","A single golden thread of prayer rises from Elise's hands — and goes UP, into the bonfire, which flares warmly.","Một sợi cầu nguyện vàng bay lên từ tay Elise — và đi LÊN, vào đống lửa, ngọn lửa bừng ấm.",["c","bottom-right corner","For the first time in seven years, a prayer went up.","Lần đầu tiên sau bảy năm, một lời cầu nguyện bay lên."]]]},
+ {L:"F2 LR3 F2",c:"sera elis",p:[
+  ["MEDIUM SHOT","SERAPHINE smiling, feeling the warmth on her face.","Seraphine mỉm cười, cảm nhận hơi ấm trên mặt.",["s","sera","top-left, beside Seraphine's head","Oh. It liked that.","Ô. Nó thích lời đó."]],
+  ["CLOSE-UP","ELISE opening her eyes in wonder.","Elise mở mắt, ngỡ ngàng.",[]],
+  ["CLOSE-UP","SERAPHINE reaching for Elise's hand.","Seraphine tìm tay Elise.",["s","sera","top-right, beside Seraphine's head","Maybe it was never about the Flame. Maybe it was about who you pray for.","Có lẽ chưa từng là vì Ngọn Lửa. Có lẽ là vì ngươi cầu cho ai."]],
+  ["WIDE SHOT","The two women hand in hand before the fire; the ledger resting beside them.","Hai người nắm tay trước lửa; cuốn sổ đặt bên cạnh.",[]]]},
+ {L:"F3 LR2 F2",c:"selB",p:[
+  ["WIDE SHOT","Far below, in the black vault of the catacomb cathedral, SELINE hangs in her chains, wings limp.","Sâu dưới kia, trong mái vòm đen của thánh đường, Seline treo trong xích, cánh rũ.",[]],
+  ["CLOSE-UP","A tiny golden thread of light passing far above her, rising through the earth toward the bonfire.","Một sợi sáng vàng nhỏ xíu bay ngang phía trên nàng, xuyên đất lên đống lửa.",[]],
+  ["CLOSE-UP","SELINE's eyes following it.","Mắt Seline dõi theo nó.",["w","selB","top-right, beside Seline's mouth","Someone… is still praying.","Có ai đó… vẫn đang cầu nguyện."]],
+  ["MEDIUM SHOT","One of the black feathers on her wing turns white again.","Một chiếc lông đen trên cánh nàng hoá trắng trở lại.",[]]]},
+ {L:"F2 LR3 F2",c:"orn",p:[
+  ["WIDE SHOT","ORNISA alone in her chamber, gloves on, mitre on, leading the morning hymn mechanically before a thinning congregation.","Ornisa một mình dẫn thánh ca buổi sáng một cách máy móc trước giáo đoàn thưa dần.",["c","top-left corner","She kept leading the hymns. Year after year. For no one.","Bà vẫn dẫn thánh ca. Năm này qua năm khác. Cho không ai cả."]],
+  ["CLOSE-UP","Rot visible on her cheek beneath the veil.","Vết thối hiện trên má bà dưới lớp khăn.",[]],
+  ["CLOSE-UP","A white feather lying on her chamber floor; she picks it up.","Một chiếc lông trắng nằm trên sàn phòng; bà nhặt lên.",[]],
+  ["MEDIUM SHOT","ORNISA holding the feather, unable to throw it away.","Ornisa cầm chiếc lông, không nỡ vứt.",["w","orn","bottom-right, beside Ornisa's mouth","…Still?","…Vẫn còn sao?"]]]},
+ {L:"F3 F2 F2",c:"hand sera elis brun",p:[
+  ["WIDE SHOT, present day","Back in the present. ELISE (older now, the same nun) sits by the bonfire beside SERAPHINE; BRUNHILD at the door. The gloved hand of the viewer rests near the fire.","Trở lại hiện tại. Elise ngồi bên đống lửa cạnh Seraphine; Brunhild ở cửa; bàn tay người chơi đặt gần lửa.",["c","top-left corner","The present.","Hiện tại."]],
+  ["CLOSE-UP","ELISE looking at the viewer, gently.","Elise dịu dàng nhìn người chơi.",["s","elis","top-right, beside Elise's head","When you meet her below… she's still Ornisa. Please remember that.","Khi ngươi gặp người dưới đó… người vẫn là Ornisa. Xin hãy nhớ điều đó."]],
+  ["CLOSE-UP","ELISE pressing a white feather into the viewer's gloved palm.","Elise đặt một chiếc lông trắng vào lòng bàn tay đeo găng của người chơi.",["c","bottom-right corner","The angel's last white feather. Still warm.","Chiếc lông trắng cuối cùng của thiên thần. Vẫn còn ấm."]]]},
+ {L:"F4 F2",c:"selB orn",p:[
+  ["SPLASH, large panel","The catacomb cathedral today, ruined and rotting: ORNISA, the Rotting Bishop, on her throne of candles below; above her in the dark, SELINE the fallen angel in chains — both looking up at the same thin golden thread rising through the vault.","Thánh đường hầm mộ hôm nay, đổ nát và thối rữa: Ornisa, Giám Mục Thối Rữa, trên ngai nến; phía trên trong bóng tối, Seline sa ngã trong xích — cả hai cùng ngước nhìn một sợi sáng vàng mỏng bay lên qua mái vòm.",[]],
+  ["CLOSE-UP","The thread of light reaching up toward the surface.","Sợi sáng bay về phía mặt đất.",["c","bottom-right corner","Someone was still praying for them.","Vẫn còn có người cầu nguyện cho họ."]]]},
+ ]},
+);
+for(const c of CH)c.pages.forEach((pg,i)=>{if(!pg.id)pg.id=String(i+1);});
+// --- thêm trang cho đủ độ dài chương ---
+INS("c08","4",[
+ {id:"4b",L:"F3 LR2 F2",c:"elis brun tsub",p:[
+  ["WIDE SHOT","A long ossuary gallery; on the wall, a faded mural: a hooded figure stepping into a great fire while crowds kneel.","Hành lang hài cốt dài; trên tường, bức bích hoạ phai màu: một bóng trùm mũ bước vào ngọn lửa lớn, đám đông quỳ lạy.",[]],
+  ["CLOSE-UP","TSUBAKI studying the mural.","Tsubaki ngắm bức bích hoạ.",["s","tsub","top-right, beside Tsubaki's head","Who is that?","Ai đây?"]],
+  ["CLOSE-UP","ELISE answering quietly.","Elise khẽ đáp.",["s","elis","top-left, beside Elise's head","Ornis. Our god. They say he was the first to burn.","Ornis. Thần của bọn con. Người ta nói ngài là người đầu tiên cháy."]],
+  ["MEDIUM SHOT","BRUNHILD looking at the hooded figure's hidden face for a long moment.","Brunhild nhìn rất lâu khuôn mặt khuất bóng của hình người trùm mũ.",["w","brun","bottom-right, beside Brunhild's mouth","Looks like every Ashen One I've ever met.","Trông giống mọi Kẻ Tro Tàn ta từng gặp."]]]},
+ {id:"4c",L:"F2 LR3 F2",c:"elis tsub brun",p:[
+  ["WIDE SHOT","They pass the edge of the great cathedral hall; at its far end, a faceless angel statue lit by a single candle.","Họ đi ngang rìa đại thánh đường; cuối sảnh là bức tượng thiên thần không mặt, một ngọn nến duy nhất.",[]],
+  ["CLOSE-UP","ELISE pausing, looking at the statue.","Elise dừng lại, nhìn bức tượng.",["s","elis","top-left, beside Elise's head","Her Grace prays there every night. Alone.","Đức Giám Mục cầu nguyện ở đó mỗi đêm. Một mình."]],
+  ["CLOSE-UP","TSUBAKI frowning.","Tsubaki nhíu mày.",["s","tsub","top-right, beside Tsubaki's head","To whom, if she knows?","Cầu ai, khi bà ta đã biết?"]],
+  ["MEDIUM SHOT","ELISE shaking her head and walking on.","Elise lắc đầu, bước tiếp.",["s","elis","bottom-left, beside Elise's head","I used to think I knew.","Con từng nghĩ là con biết."]]]},
+]);
+INS("c08","9",[
+ {id:"9b",L:"F3 LR2 F2",c:"tsub cnt elis",p:[
+  ["MEDIUM SHOT","TSUBAKI leaning over the Counter's desk.","Tsubaki chống tay lên bàn Kẻ Đếm.",["s","tsub","top-left, beside Tsubaki's head","Then leave. Why stay down here writing?","Vậy thì đi đi. Ở dưới này viết làm gì?"]],
+  ["CLOSE-UP","THE SOUL-COUNTER resuming her writing.","Kẻ Đếm lại cúi xuống viết.",["s","cnt","top-right, beside the Counter's head","If I stop counting, they become no one.","Nếu ta ngừng đếm, họ sẽ thành không ai cả."]],
+  ["CLOSE-UP","ELISE's face, struck by the words.","Elise lặng người trước câu nói.",[]],
+  ["WIDE SHOT","THE SOUL-COUNTER pointing her stylus down a dark stairway without looking.","Kẻ Đếm chỉ bút xương xuống cầu thang tối, không ngẩng lên.",["s","cnt","bottom-left, beside the Counter's head","The door is that way. Don't open it.","Cửa ở lối kia. Đừng mở nó."]]]},
+]);
+INS("c08","18",[
+ {id:"18b",L:"F2 LR3 F2",c:"orn cult",p:[
+  ["WIDE SHOT","The faithful regroup with candles in the tunnel behind ORNISA, ready to chase.","Tín đồ tụ lại với nến sau lưng Ornisa, chực đuổi theo.",[]],
+  ["CLOSE-UP","ORNISA striking her staff on the floor; green light flares.","Ornisa nện quyền trượng xuống sàn; ánh xanh loé lên.",["s","orn","top-left, beside Ornisa's head","Stand down. They were pilgrims. Nothing more.","Lui lại. Chỉ là khách hành hương. Không hơn."]],
+  ["CLOSE-UP","A faithful man hesitating.","Một tín đồ ngập ngừng.",["s","cult","top-right, beside the man's head","But the heretic—","Nhưng kẻ dị giáo—"]],
+  ["MEDIUM SHOT","ORNISA's cold stare silences him.","Ánh mắt lạnh của Ornisa khiến hắn im bặt.",["s","orn","bottom-right, beside Ornisa's head","There is no heretic. Go back to your hymns.","Không có kẻ dị giáo nào. Về hát thánh ca đi."]]]},
+]);
+INS("c09","5",[
+ {id:"5b",L:"F2 LR3 F2",c:"orn selW",p:[
+  ["WIDE SHOT, montage","Bishop ORNISA in the catacombs handing out bread and blankets to ash-covered refugees from the surface.","Giám Mục Ornisa phát bánh và chăn cho dân chạy nạn phủ tro từ mặt đất.",["c","top-left corner","For a hundred years, the catacombs were the warmest place in Aldrenn.","Suốt một trăm năm, hầm mộ là nơi ấm nhất Aldrenn."]],
+  ["CLOSE-UP","ORNISA kneeling to wrap a blanket around an old man.","Ornisa quỳ quấn chăn cho một ông lão.",[]],
+  ["CLOSE-UP","SELINE in the vault, watching with a gentle smile.","Seline trên mái vòm dõi theo, mỉm cười dịu dàng.",[]],
+  ["WIDE SHOT","The great hall packed with people singing together, warm golden light everywhere.","Đại sảnh chật kín người cùng hát, ánh vàng ấm khắp nơi.",["c","bottom-right corner","No one asked where the warmth came from. It was enough that it came.","Không ai hỏi hơi ấm từ đâu tới. Chỉ cần nó tới là đủ."]]]},
+]);
+INS("c09","5b",[
+ {id:"5c",L:"F3 LR2 F2",c:"orn",p:[
+  ["WIDE SHOT, rain of ash","Year 284: at the chapel steps above the catacombs, a small bundle in a basket half-buried in ash. ORNISA kneels beside it.","Năm 284: trên bậc nhà nguyện, một cái giỏ nhỏ lấp nửa trong tro. Ornisa quỳ bên cạnh.",["c","top-left corner","Year two hundred and eighty-four.","Năm hai trăm tám mươi tư."]],
+  ["CLOSE-UP","ORNISA's gloved hands lifting the covered basket, wrapped in grey cloth; nothing inside is visible.","Đôi tay đeo găng của Ornisa nhấc chiếc giỏ phủ vải xám; không thấy gì bên trong.",[]],
+  ["CLOSE-UP","ORNISA smiling softly at the basket.","Ornisa dịu dàng mỉm cười với chiếc giỏ.",["w","orn","top-right, beside Ornisa's mouth","No name? Then I'll give you one.","Không có tên à? Vậy ta đặt cho con một cái."]],
+  ["MEDIUM SHOT","ORNISA carrying the covered basket down into the warm catacombs.","Ornisa bế đứa bé xuống hầm mộ ấm áp.",["s","orn","bottom-left, beside Ornisa's head","Elise. It means 'my god is my oath'.","Elise. Nghĩa là «thần của ta là lời thề của ta»."]]]},
+]);
+INS("c09","16",[
+ {id:"16b",L:"F3 F2 F2",c:"cnt",p:[
+  ["MEDIUM SHOT","In the archive, THE SOUL-COUNTER finishes a page, then stops, staring at the total.","Trong kho, Kẻ Đếm viết xong một trang, rồi dừng lại nhìn con số tổng.",[]],
+  ["CLOSE-UP","She crosses out the number and rewrites it carefully in red ink: 112.","Nàng gạch con số, cẩn thận viết lại bằng mực đỏ: 112.",[]],
+  ["CLOSE-UP","Her dark-grey hair now fully white; she keeps writing.","Mái tóc xám đen của nàng giờ đã trắng hẳn; nàng vẫn viết tiếp.",["c","bottom-right corner","Her hair turned white that night. She did not stop counting.","Tóc nàng bạc trắng trong đêm ấy. Nàng không ngừng đếm."]]]},
+]);
+
+
 const SOON=[
- {no:7,n:{vi:"Mùa 2 · Thánh Ca Dưới Lòng Đất",en:"Season 2 · Hymns Beneath the Earth"}},{no:8,n:{vi:"Mùa 2 · Cuốn Sổ Hiến Tế",en:"Season 2 · The Ledger of Offerings"}},
+ {no:10,n:{vi:"Mùa 2 · Ngọn Lửa Dưới Cống",en:"Season 2 · The Fire Under the Sewers"}},{no:11,n:{vi:"Mùa 2 · Thứ Nằm Dưới Sàn Đền",en:"Season 2 · What Lies Beneath the Shrine"}},
 ];
 // mở rộng định dạng gọn → cấu trúc đầy đủ
 const EPS=CH.map(c=>({...c,kind:{vi:"Chương "+c.no,en:"Chapter "+c.no},pages:c.pages.map(pg=>{const toks=pg.L.split(/\s+/);const W=toks.map(t=>+(t.replace(/\D/g,"")||2));const sum=W.reduce((a,b)=>a+b,0);
@@ -19047,7 +19464,7 @@ async function showComics(){const o=root();const H=heroEp();const ep=H.ep;
         ${ok?`<div class="cx_t3">${st==="new"?`<span class="cx-tag cx_new">${T("MỚI","NEW")}</span>`:st==="done"?`<span class="cx-tag cx_ok">✓ ${T("ĐÃ ĐỌC","READ")}</span>`:`<span class="cx-tag cx_rd">${T("ĐANG ĐỌC","READING")}</span>`}
           ${art?"":`<span class="cx-tag cx_noart">${T("CHƯA CÓ TRANH","NO ART YET")}</span>`}${st==="part"?`<span class="cx_bar"><i style="width:${Math.max(8,epProg(e)*100)}%"></i></span>`:""}</div>`
           :`<div class="cx_lk">🔒 ${escH(condTxt(e.u))}</div>`}</div><span class="cx_go">›</span></button>`;}
-    for(const s2 of SOON)h+=`<div class="cx-li cx_soon"><div class="cx-th"><div class="cx_no">${s2.no}</div></div><div class="cx_tx"><div class="cx_t1">${escH(L(s2.n))}</div><div class="cx_t2">${T("Sắp ra mắt","Coming soon")}</div></div></div>`;}
+    if(S===SEASONS[SEASONS.length-1])for(const s2 of SOON)h+=`<div class="cx-li cx_soon"><div class="cx-th"><div class="cx_no">${s2.no}</div></div><div class="cx_tx"><div class="cx_t1">${escH(L(s2.n))}</div><div class="cx_t2">${T("Sắp ra mắt","Coming soon")}</div></div></div>`;}
   h+=`<div class="cx-sea" style="text-align:center;padding:22px 18px">${T("Tranh truyện vẽ bằng ChatGPT · Xưởng Ảnh → Truyện tranh","Comic art is made with ChatGPT · Studio → Comics")}</div>`;
   sc.innerHTML=h;
   const top=document.createElement("div");top.className="cx-bar cx_top";top.style.background="linear-gradient(180deg,rgba(6,5,8,.75),transparent)";top.style.borderBottom="none";top.style.backdropFilter="none";
